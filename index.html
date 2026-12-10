@@ -10,13 +10,23 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>Ceragon Network Planning Tool v8.9e</title>
+<title>Ceragon Network Planning Tool v8.9f</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-zoom/2.0.1/chartjs-plugin-zoom.min.js"></script>
+<script>
+/* v8.9f: W-Band (IP-100W) and D-Band (IP-100D) are roadmap products in
+   development, not available today. Every place that shows them to the user
+   adds "(Future)". Display text only: stored values, rule keys and saved files
+   keep the plain names. */
+function lbcIsFutureTxt(t){ return /^(W-Band|D-Band|IP-100W|IP-100D)\b/.test(String(t)) && String(t).indexOf('(Future)') < 0; }
+function lbcFutureLbl(t){ if(t == null) return t; t = String(t); return lbcIsFutureTxt(t) ? t + ' (Future)' : t; }
+function lbcBandName(b){ b = String(b == null ? '' : b); return b + '-Band' + ((b === 'W' || b === 'D') ? ' (Future)' : ''); }
+window.lbcFutureLbl = lbcFutureLbl; window.lbcBandName = lbcBandName;
+</script>
 <script>
 /* v8.8b: WGS84 ellipsoidal geodesy (Vincenty inverse / direct). Link distance and
    azimuth were computed on a 6371 km sphere, which runs up to ~0.5 % short of the
@@ -416,6 +426,34 @@ mark.help-hl.current{background:#f97316;color:#fff;box-shadow:0 0 0 2px #c2410c;
 input[type=number],select{width:100%;background:var(--card-bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 9px;font-size:12.5px;color:var(--text);background:var(--white);font-family:'Inter',sans-serif;outline:none;transition:border-color .15s}
 input[type=number]:focus,select:focus{border-color:var(--blue)}
 .pol-row{display:flex;gap:6px}
+/* v8.9f: Link Basic mode */
+#basicCard{display:none}
+body.lbc-basic #basicCard{display:block}
+body.lbc-basic .inp-panel > .card:not(#basicCard):not(#mbCard){display:none !important}
+body.lbc-basic #lbdCard, body.lbc-basic .res-panel > #capChartCard, body.lbc-basic .res-panel > #distChartCard,
+body.lbc-basic #btaWrap{display:none !important}
+/* Range Sweep Report views (Link Basic and Link Advanced) */
+#rrViewBar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 0}
+.rr-view-btn{padding:6px 12px;border-radius:7px;border:1.5px solid var(--border);background:var(--white);color:var(--text2);font-size:11.5px;font-weight:600;cursor:pointer}
+.rr-view-btn.active{background:var(--navy);border-color:var(--navy);color:#fff}
+[data-theme="dark"] .rr-view-btn{background:#1e3a5f;border-color:#2d4f7c;color:#cbd5e1}
+[data-theme="dark"] .rr-view-btn:hover{border-color:#60a5fa;color:#e2e8f0}
+[data-theme="dark"] .rr-view-btn.active{background:#2563eb;border-color:#3b82f6;color:#ffffff}
+[data-theme="dark"] #basicCard .card-hdr button{background:#1e3a5f !important;border-color:#2d4f7c !important;color:#cbd5e1 !important}
+.rr-view{display:none;padding:12px 14px}
+#rrWrap[data-view="max"]  #rrViewMax,
+#rrWrap[data-view="cap"]  #rrViewCap,
+#rrWrap[data-view="dist"] #rrViewDist{display:block}
+#rrWrap:not([data-view="sweep"]) > .rr-body{display:none}
+.rr-view .lbc-drag{display:none !important}
+#rrViewMax .max-panel{display:block;margin-top:0}
+#rrViewMax .max-panel-hdr button{display:none}
+#rrViewMax .max-tbl{width:100%}
+#rrViewCap .chart-card, #rrViewDist .chart-card{margin:0;box-shadow:none}
+.basic-grid{display:grid;grid-template-columns:1fr;gap:9px}
+.basic-grid .fld{margin-bottom:0}
+.basic-grid .fld.wide{grid-column:1 / -1}
+.basic-grid select, .basic-grid input{width:100%;box-sizing:border-box}
 .pol-btn{flex:1;padding:6px;border-radius:6px;border:1.5px solid var(--border);cursor:pointer;font-size:12px;font-weight:600;text-align:center;transition:all .15s;background:var(--white);color:var(--text3)}
 .pol-btn.active{background:var(--blue-l);border-color:var(--blue);color:var(--blue)}
 .cfg-row{display:flex;gap:6px}
@@ -462,6 +500,12 @@ input[type=number]:focus,select:focus{border-color:var(--blue)}
 .max-btn:hover{background:var(--navy2)}
 .max-panel{background:var(--sll);border:1px solid var(--border-l);border-radius:8px;margin-top:8px;overflow:hidden;display:none}
 .max-panel.visible{display:block}
+/* v8.9f: column headers of the Max range table, and the distance centred under its header */
+.max-tbl thead th{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0f2d4a;background:#dbeafe;padding:7px 12px;border-bottom:2px solid #93c5fd;text-align:left}
+.max-tbl thead th:nth-child(2), .max-tbl tbody td:nth-child(2){text-align:center}
+.max-tbl thead th:nth-child(3){text-align:right}
+.max-tbl thead th:nth-child(1){width:34%}.max-tbl thead th:nth-child(2){width:33%}
+[data-theme="dark"] .max-tbl thead th{color:#e2e8f0;background:#1e3a5f;border-color:#3b82f6}
 .max-panel-hdr{background:var(--navy);color:#e2e8f0;padding:6px 10px;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
 .max-panel-hdr button{background:none;border:none;color:#93c5fd;cursor:pointer;font-size:14px}
 .max-tbl{width:100%;border-collapse:collapse;font-size:12px}
@@ -1162,7 +1206,7 @@ tr.net-row-found td{background:#fde68a !important}
         <img src="data:image/png;base64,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KpAtU3mRb1JEeQ9HN7j/AEWe4icOMXzin/5tR+VWsbqGupzyTR+2+zm/uuBH8+q5uzrg/mmJVb3W2Ke7UEwdEJ6IEOLD3bIwHYBHfuCnQ6qv4Qv+g7n/AGi7/Y1WpSLwsWq52jCbhBdKCoopX17ntZMwtJHI3r1VdSVh9ZpGQxPllcGsY0uc49gB3K4M4i36nvmc3m7iQCOrq3yRbP7G9N/ILoLjzntVdawcM8ID6271zvKrZID0iZ6x83oSPmP7I9yFvXC7hxZ8PxGC1T01NXVj3GerqJIg7nlcADy77NAAaB9BvuSVwXqZ1FXJTtHfxfb8G1FHALHxeopzXc6U05xPL+ad8RM7fVvKIi7nxIiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICL6T+aIyYQwvHYO7H2WvXK85RRtcY8OdcNdhSXGLZ/zeRSasNtuzVcnFMx5zEfvMNkRT6ry7iG74KHhVWhx7PqLvSBo+4a8lYyro+N2QDy31+OYpTPbpxp+eqnb7jYDfzWqb0domfL+3dRwure5copj9UT6U80+ig5JkFkxy3PuF8udLQUzB1fM8DfsB3J9h1UYvXEHNOJs8li4Y2qehtbiWVF6q/6rbeuy3vyD7befo1bNZ+CVgNwF1y25XHK7iOvPcJNxt+oawdAPZU6jpaaipmU1JTxU8LBpscbQ1rR7ALGablzfpHq6reo0Gg+a1Hvbn1qjFEfanerzxHg0zhTw0smA0DjTk112nH/ABVwlb8ch7kNHXlbv02Se5JPVbyiLdTRFEYpeTqdVe1V2bt6rmqnuIiLJoEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQf//Z" alt="Ceragon" style="height:26px;display:block">
       </div>
       <div style="width:1px;height:30px;background:rgba(255,255,255,.2)"></div>
-      <div class="hdr-title">&#128225; Ceragon Network Planning Tool <span style="font-size:11px;font-weight:400;color:#93c5fd;letter-spacing:.04em">v8.9e</span></div>
+      <div class="hdr-title">&#128225; Ceragon Network Planning Tool <span style="font-size:11px;font-weight:400;color:#93c5fd;letter-spacing:.04em">v8.9f</span></div>
     </div>
     <div class="hdr-sub" id="hdrMethodRef">ITU-R P.530-17 (multipath) &nbsp;&middot;&nbsp; P.530-14/18 (rain) &nbsp;&middot;&nbsp; P.838-3 &nbsp;&middot;&nbsp; P.676-12 &nbsp;|&nbsp; Ceragon Planning tool &copy;</div>
   </div>
@@ -1184,7 +1228,7 @@ tr.net-row-found td{background:#fde68a !important}
       <span id="themeLabel">Dark</span>
     </button>
     <div>
-      <div id="bandBadge" class="band-badge band-w">W-Band &nbsp; 80 GHz</div>
+      <div id="bandBadge" class="band-badge band-w">W-Band (Future) &nbsp; 100 GHz</div>
       <div id="hdrSub2" style="color:#93c5fd;font-size:10px;margin-top:4px;text-align:right">2000 MHz &nbsp;&middot;&nbsp; V Pol</div>
     </div>
     <!-- v8.2.2: Export to Excel / PDF Report / Clear highlights and the
@@ -1280,10 +1324,14 @@ tr.net-row-found td{background:#fde68a !important}
      so the buttons can be reordered freely. -->
 <div class="mode-tabs" role="tablist">
   <button class="mode-tab active" data-mode="single" onclick="switchMode('single')" title="Design a single link: configure radio, sites, propagation, and view results.">
-    <span class="mt-ico">&#128279;</span><span>Link</span><span class="mt-badge">active</span>
+    <span class="mt-ico">&#128279;</span><span>Link Advanced</span><span class="mt-badge">active</span>
+  </button>
+  <!-- v8.9f: Link Basic = simplified view of the same link (basic users) -->
+  <button class="mode-tab" data-mode="basic" onclick="switchMode('basic')" title="Link Basic: the essential inputs only (product, frequency, bandwidth, antennas, TX power, spare, distance, rain, target availability) with Modulation Performance, Site Location &amp; Climate and the Range Sweep Report. Same link as Link Advanced: open it there for the advanced settings.">
+    <span class="mt-ico">&#9889;</span><span>Link Basic</span><span class="mt-badge">active</span>
   </button>
   <button class="mode-tab" data-mode="network" onclick="switchMode('network')" title="Network designer: import bulk site coordinates, define multiple links, save and revisit each link from the map.">
-    <span class="mt-ico">&#127760;</span><span>Network</span><span class="mt-badge">active</span>
+    <span class="mt-ico">&#127760;</span><span>Network Professional</span><span class="mt-badge">active</span>
   </button>
   <button class="mode-tab" data-mode="defaults" onclick="switchMode('defaults')" title="Planning defaults: distance-banded band / product / BW / capacity / availability rules used to auto-plan links, plus global engineering defaults.">
     <span class="mt-ico">&#9881;&#65039;</span><span>Defaults</span><span class="mt-badge">active</span>
@@ -1294,18 +1342,30 @@ tr.net-row-found td{background:#fde68a !important}
 <div class="wrap" id="singleLinkView">
 
 <div class="inp-panel">
+  <!-- v8.9f: Link Basic settings card (shown only in Link Basic mode). Each
+       control drives the matching Link-tab control, so the engine, save / open,
+       reports and undo are shared. Built and synced by lbcBasic* below. -->
+  <div class="card" id="basicCard">
+    <div class="card-hdr" style="justify-content:space-between"><span>&#9889; Basic Settings</span>
+      <button type="button" onclick="switchMode('single')" title="Open this link in Link Advanced (all settings)" style="font-size:10px;padding:3px 8px;border:1px solid var(--border);border-radius:5px;background:var(--white);color:var(--navy2);cursor:pointer;text-transform:none;letter-spacing:0">Advanced &#8599;</button></div>
+    <div class="card-body">
+      <div id="basicAdvNote" style="display:none;margin-bottom:10px;padding:7px 10px;border-radius:7px;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:11px;line-height:1.45"></div>
+      <div id="basicFields" class="basic-grid"></div>
+      <div class="hint" style="margin-top:10px;font-size:11px;line-height:1.5;color:var(--text3)">&#128205; To use site coordinates, pin Site A and Site B on the map in <b>Site Location &amp; Climate</b>: the link length and the ITU-R P.837-8 rain rate are then taken from the sites.</div>
+    </div>
+  </div>
   <div class="card">
     <div class="card-hdr">&#128251; Radio</div>
     <div class="card-body">
       <div class="fld">
-        <div class="lbl" title="Select the frequency band: Microwave (4–42 GHz), E-Band (71–86 GHz), W-Band (80 GHz), or D-Band (140 GHz)">Band</div>
-        <select id="bandSel" onchange="onBandChange()" title="Select the frequency band: Microwave (4–42 GHz), E-Band (71–86 GHz), W-Band (80 GHz), or D-Band (140 GHz)">
+        <div class="lbl" title="Select the frequency band: Microwave (4–42 GHz), E-Band (71–86 GHz), W-Band (92–115 GHz) or D-Band (130–175 GHz). W-Band and D-Band are Future: products in development on the roadmap, not available today.">Band</div>
+        <select id="bandSel" onchange="onBandChange()" title="Select the frequency band: Microwave (4–42 GHz), E-Band (71–86 GHz), W-Band (92–115 GHz) or D-Band (130–175 GHz). W-Band and D-Band are Future: products in development on the roadmap, not available today.">
           <option value="MW" selected>Microwave Band</option>
           <option value="V">V-Band</option>
           <option value="E">E-Band</option>
           <option value="PTMP">PtMP</option>
-          <option value="W">W-Band</option>
-          <option value="D">D-Band</option>
+          <option value="W">W-Band (Future)</option>
+          <option value="D">D-Band (Future)</option>
         </select>
       </div>
       <div class="fld" id="mwProductFld" style="display:none">
@@ -1789,7 +1849,7 @@ tr.net-row-found td{background:#fde68a !important}
       <div class="fld"><div class="lbl" title="Link path length. Directly affects free-space loss, rain path length, and multipath fading probability. Click 'Max' to calculate maximum range per modulation.">Distance (<span id="distUnitLbl">km</span>)</div>
         <div class="dist-row">
           <input type="number" id="distance" min="0.1" max="50" step="0.1" value="1.8" title="Path length in km (or miles). Longer = more FSL and rain attenuation. Use Max button to find maximum range at target availability.">
-          <button class="max-btn" id="maxBtn" onclick="calcMaxDistAll()">&#128207; Max</button>
+          <button class="max-btn" id="maxBtn" onclick="calcMaxDistAll()" style="display:none" aria-hidden="true" tabindex="-1">&#128207; Max</button><!-- v8.9f: hidden; Max distance per modulation is a Range Sweep Report view -->
           <button class="max-btn" id="distLockBtn" onclick="lbcToggleDistLock()" title="Lock the distance: it then stays as typed when any other setting changes (product, band, BW, antennas, reference modulation, availability...). Click again to unlock." style="flex:0 0 28px;width:28px;padding:0;font-size:12px">&#128275;</button>
           <span id="distLockBadge" style="display:none;align-items:center;gap:3px;font-size:9.5px;font-weight:700;
             color:var(--blue);background:var(--blue-l);border:1px solid var(--blue-m);border-radius:4px;
@@ -1802,7 +1862,7 @@ tr.net-row-found td{background:#fde68a !important}
             <span>Max Range @ Target Availability</span>
             <button onclick="document.getElementById('maxPanel').classList.remove('visible')">&times;</button>
           </div>
-          <table class="max-tbl"><tbody id="maxTbody"></tbody></table>
+          <table class="max-tbl"><thead><tr><th>Modulation</th><th>Distance</th><th>Capacity</th></tr></thead><tbody id="maxTbody"></tbody></table>
         </div>
       </div>
       <div class="fld"><div class="lbl" title="ITU-R rain zone defining R₀.₀₁ — rain rate exceeded 0.01% of an average year (about 53 min/yr). Higher zone = more rain = more outage. 'From Map' fetches ITU-R P.837-8 data from the site coordinates.">Rain Zone</div>
@@ -1922,8 +1982,8 @@ tr.net-row-found td{background:#fde68a !important}
             <option value="MW">Microwave Band</option>
             <option value="V">V-Band (57 to 66 GHz)</option>
             <option value="E" selected>E-Band (71–86 GHz)</option>
-            <option value="W">W-Band (92–115 GHz)</option>
-            <option value="D">D-Band (130–175 GHz)</option>
+            <option value="W">W-Band (92–115 GHz) (Future)</option>
+            <option value="D">D-Band (130–175 GHz) (Future)</option>
           </select>
         </div>
 
@@ -2861,7 +2921,7 @@ tr.net-row-found td{background:#fde68a !important}
           <div class="ce-hdr" onclick="ceToggle()">
             <div class="ce-hdr-l">
               <span>&#127777;&#65039; Climate Explorer</span>
-              <span class="ce-tag">v7.6 &middot; NASA POWER + Open-Meteo</span>
+              <span class="ce-tag">NASA POWER + Open-Meteo</span>
             </div>
             <div style="display:flex;align-items:center;gap:8px">
               <button class="ce-toggle" onclick="event.stopPropagation();ceLoadFromSite()">
@@ -3134,7 +3194,7 @@ tr.net-row-found td{background:#fde68a !important}
     </div>
   </div>
   <!-- ===== RANGE SWEEP REPORT ===== -->
-  <div class="rr-wrap" id="rrWrap">
+  <div class="rr-wrap" id="rrWrap" data-view="sweep">
     <div class="rr-hdr">
       <span class="rr-hdr-title">&#128202; Range Sweep Report - Capacity vs Distance &amp; Availability</span>
       <div style="display:flex;align-items:center;gap:8px">
@@ -3142,6 +3202,21 @@ tr.net-row-found td{background:#fde68a !important}
         <button class="card-collapse-btn" onclick="toggleCard(this)" aria-expanded="true" title="Collapse / expand this section">&#9650;</button>
       </div>
     </div>
+    <!-- v8.9f: view switcher (Link Basic and Link Advanced) -->
+    <div id="rrViewBar">
+      <button type="button" class="rr-view-btn active" data-v="sweep" onclick="lbcRrView('sweep')">&#128202; Range sweep</button>
+      <button type="button" class="rr-view-btn" data-v="max"   onclick="lbcRrView('max')">&#128207; Max distance per modulation</button>
+      <button type="button" class="rr-view-btn" data-v="cap"   onclick="lbcRrView('cap')">&#128308; Capacity vs availability</button>
+      <button type="button" class="rr-view-btn" data-v="dist"  onclick="lbcRrView('dist')">&#128200; Distance vs availability</button>
+    </div>
+    <div class="rr-view" id="rrViewMax">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:11.5px;color:var(--text2)">
+        <span>Maximum link length of each modulation at the target availability. Click a row to use that distance.</span>
+        <button type="button" class="rr-go-btn" onclick="lbcRrMaxCalc()" style="margin-left:auto">&#8635; Recalculate</button>
+      </div>
+    </div>
+    <div class="rr-view" id="rrViewCap"></div>
+    <div class="rr-view" id="rrViewDist"></div>
     <div class="rr-body">
       <div class="rr-inputs">
         <div class="rr-field"><label id="rrMinLbl">Min (km)</label><input type="number" id="rrMin" min="0.1" max="5000" step="0.1" value="1"></div>
@@ -3179,7 +3254,7 @@ tr.net-row-found td{background:#fde68a !important}
           title="Hide the Network and Defaults tabs from the tab strip. Bring them back from File &gt; View &gt; Show Network &amp; Defaults tabs. Network actions still work and restore the tabs automatically.">
           &#128584; Hide Network &amp; Defaults tabs
         </button>
-        <span style="font-size:10px;color:var(--text3);letter-spacing:.04em;text-transform:none;font-weight:400">v8.9e</span>
+        <span style="font-size:10px;color:var(--text3);letter-spacing:.04em;text-transform:none;font-weight:400">v8.9f</span>
       </span>
     </div>
 
@@ -3930,7 +4005,7 @@ const DEF_BAND_OPTS = [
 // preview) show the same short form as the dropdown.
 function _defBandLabel(internalValue){
   if(internalValue === 'Microwave Band') return 'Microwave';
-  return internalValue;
+  return lbcFutureLbl(internalValue);   // v8.9f
 }
 
 // Frequency options (in GHz) per band. For E/W/D the band is effectively a
@@ -4451,7 +4526,7 @@ function _defOptHtml(opts, selected, placeholder){
     // "1518 bytes (std)" so it visually matches the Single-Link list).
     const isObj = (o !== null && typeof o === 'object');
     const v     = isObj ? String(o.value) : String(o);
-    const label = isObj ? String(o.label) : v;
+    const label = lbcFutureLbl(isObj ? String(o.label) : v);   // v8.9f: W / D-Band (Future)
     const sel   = (String(selected) === v) ? ' selected' : '';
     return '<option value="' + v + '"' + sel + '>' + label + '</option>';
   }).join('');
@@ -5274,7 +5349,7 @@ function _defMatchCol(headers, aliases){
 // canonical band labels in DEF_BAND_OPTS. Returns '' for "no match".
 function _defNormBand(raw){
   if(raw == null) return '';
-  const k = String(raw).trim().toLowerCase();
+  const k = String(raw).trim().toLowerCase().replace(/\s*\(future\)\s*$/, '');   // v8.9f: accept the displayed "(Future)" label
   if(!k) return '';
   if(/^microwave( band)?$|^mw( band)?$|^micro$/.test(k))         return 'Microwave Band';
   if(/^e[\s\-]?band$|^e$/.test(k))                                return 'E-Band';
@@ -5292,7 +5367,7 @@ function _defNormBand(raw){
 // Returns '' if no catalogue product matches.
 function _defNormProduct(raw, band){
   if(raw == null) return '';
-  const k = String(raw).trim();
+  const k = String(raw).trim().replace(/\s*\(future\)\s*$/i, '');   // v8.9f
   if(!k) return '';
   const candidates = band && DEF_PRODUCT_BY_BAND[band]
     ? DEF_PRODUCT_BY_BAND[band].slice()
@@ -8219,12 +8294,12 @@ function render(){
     // No valid mods for current config — show warning
     { const _pend=(typeof PTP_PENDING!=='undefined')&&(PTP_PENDING.has(state.eBandProduct)||band==='V');
       document.getElementById('modTbody').innerHTML = _pend
-        ? '<tr><td colspan="14" style="text-align:center;color:var(--amber);padding:14px;font-weight:600">Radio parameters for '+(state.eBandProduct||(band+'-Band'))+' are pending \u2014 product in catalogue; link budget populates once TX / RSL / capacity data is provided.</td></tr>'
+        ? '<tr><td colspan="14" style="text-align:center;color:var(--amber);padding:14px;font-weight:600">Radio parameters for '+(state.eBandProduct||(lbcBandName(band)))+' are pending \u2014 product in catalogue; link budget populates once TX / RSL / capacity data is provided.</td></tr>'
         : '<tr><td colspan="14" style="text-align:center;color:#dc2626;padding:12px">No modulations available for '+band+'-Band at '+bw+' MHz. Try a different bandwidth.</td></tr>'; }
     return;
   }
   const sel=mods.find(m=>m.mod===sm)||mods[mods.length-1];
-  document.getElementById('bandBadge').textContent=`${band}-Band  ${f} GHz`;
+  document.getElementById('bandBadge').textContent=`${band}-Band${(band==='W'||band==='D')?' (Future)':''}  ${f} GHz`;   // v8.9f
   // Show/hide mods based on BW, ACMB, and maxMod cap
   const vModsNow=validMods(bw);
   // v7.8: when maxMod is set, also hide mod options above the cap
@@ -8250,9 +8325,9 @@ function render(){
   if(bs&&bs.value!==band){
     bs.value=band;
     const ranges={E:{min:71,max:86,hint:'E-Band: 71–86 GHz'},
-                  W:{min:92,max:115,hint:'W-Band: 92–115 GHz'},
+                  W:{min:92,max:115,hint:'W-Band (Future): 92–115 GHz'},
                   V:{min:57,max:66,hint:'V-Band: 57-66 GHz'},
-                  D:{min:130,max:175,hint:'D-Band: 130–175 GHz'}};
+                  D:{min:130,max:175,hint:'D-Band (Future): 130–175 GHz'}};
     const rng=ranges[band];
     if(rng){document.getElementById('freq').min=rng.min;document.getElementById('freq').max=rng.max;
       const fh=document.getElementById('freqHint');if(fh)fh.textContent=rng.hint;}
@@ -10038,7 +10113,7 @@ function calcMaxDistAll(){
         tr.style.cursor='pointer';tr.title='Click to apply distance';
         tr.onmouseenter=()=>tr.style.background=hoverBg;
         tr.onmouseleave=()=>tr.style.background='';
-        tr.onclick=()=>{state.distance=r.d;const _de=document.getElementById('distance');if(_de)_de.value=distShort()?String(Math.round(ptmpDispDist(r.d))):(isFCC()?kmToMi(r.d).toFixed(2):r.d.toFixed(2));update();};
+        tr.onclick=()=>{state.distAuto=false;/* v8.9f: Max had set distAuto, so update() snapped the picked distance back to the reference modulation's range */state.distance=r.d;const _de=document.getElementById('distance');if(_de)_de.value=distShort()?String(Math.round(ptmpDispDist(r.d))):(isFCC()?kmToMi(r.d).toFixed(2):r.d.toFixed(2));update();};
       }
       tbody.appendChild(tr);
     });
@@ -10219,7 +10294,7 @@ async function exportToExcel(){
     // INPUT PARAMS
     cs(row,0,'INPUT PARAMETERS','s',ST.sec);fill(row,1,2,ST.sec);mgc(row,0,row,2);row++;
     ['Parameter','Value','Unit'].forEach((h,c)=>cs(row,c,h,'s',ST.hdr));row++;
-    [['Frequency',f,'GHz'],['Band',band+'-Band',''],['Bandwidth',bw,'MHz'],['Polarization',pol,''],
+    [['Frequency',f,'GHz'],['Band',lbcBandName(band),''],['Bandwidth',bw,'MHz'],['Polarization',pol,''],
      ['Antenna Site A',`${antA} m → ${Gt.toFixed(1)} dBi`,''],['Antenna Site B',`${antB} m → ${Gr.toFixed(1)} dBi`,''],
      ['Configuration',state.config,''],['Branching Loss',bl,'dB'],['Distance',isFCC()?kmToMi(d).toFixed(3):d,distUnitLbl()],['Rain Rate R₀.₀₁',rainRate,'mm/h'],
      ['C Factor',cFactor,''],['Target Availability',parseFloat(fmtA(ta)),'%'],
@@ -10352,7 +10427,7 @@ async function exportToExcel(){
     const mg2a=(r1,c1,r2,c2)=>mg2.push({s:{r:r1,c:c1},e:{r:r2,c:c2}});
     let r2=0;
     const nc2=exportMods.length*2+1;
-    cs2(r2,0,`Max Range Summary — ${f} GHz ${isMW?mwProd+' '+mwBandHz+'GHz':band+'-Band'}  |  ${bw} MHz`,'s',ST.title);
+    cs2(r2,0,`Max Range Summary — ${f} GHz ${isMW?mwProd+' '+mwBandHz+'GHz':lbcBandName(band)}  |  ${bw} MHz`,'s',ST.title);
     for(let c=1;c<nc2;c++)cs2(r2,c,'','s',ST.title);
     mg2a(r2,0,r2,nc2-1);r2++;
     cs2(r2,0,`Ant: ${antA}m/Ant:${antB}m | Rain: ${rainRate} mm/h | C: ${cFactor} | Capacity frame: ${CAP_SIZES[fi]}`,'s',ST.sub);
@@ -10479,7 +10554,7 @@ async function exportToExcel(){
         };
         let r5=0;
         // Title
-        const rr5Title=`Range Sweep — ${isMW?mwProd+' · '+mwBandHz+' GHz':f+' GHz '+band+'-Band'} · ${bw} MHz · ${pol} Pol · Frame: ${CAP_SIZES[fi]}`;
+        const rr5Title=`Range Sweep — ${isMW?mwProd+' · '+mwBandHz+' GHz':f+' GHz '+lbcBandName(band)} · ${bw} MHz · ${pol} Pol · Frame: ${CAP_SIZES[fi]}`;
         cs5(r5,0,rr5Title,'s',ST.title);
         for(let c=1;c<NC5;c++)cs5(r5,c,'','s',ST.title);
         mgc5(r5,0,r5,NC5-1);r5++;
@@ -10712,7 +10787,7 @@ function renderCapChart(){
         },
         scales:{
           x:{
-            title:{display:true,text:'Modulation (ordered by availability at '+state.distance+' km)',font:{size:10},color:cssVar('--chart-txt')||'#475569'},
+            title:{display:true,text:'Modulation (ordered by availability at '+(typeof fmtDist==='function'?fmtDist(state.distance,2):(+state.distance).toFixed(2)+' km')+')',font:{size:10},color:cssVar('--chart-txt')||'#475569'},
             grid:{color:cssVar('--chart-grid')||'rgba(0,0,0,.06)'},
             ticks:{display:false}
           },
@@ -10867,7 +10942,7 @@ function renderCapChart(){
       },
       scales:{
         x:{
-          title:{display:true,text:'Modulation (ordered by availability at '+state.distance+' km)',font:{size:10},color:cssVar('--chart-txt')||'#475569'},
+          title:{display:true,text:'Modulation (ordered by availability at '+(typeof fmtDist==='function'?fmtDist(state.distance,2):(+state.distance).toFixed(2)+' km')+')',font:{size:10},color:cssVar('--chart-txt')||'#475569'},
           grid:{color:cssVar('--chart-grid')||'rgba(0,0,0,.06)'},
           ticks:{display:false}   // drawn by our plugin instead
         },
@@ -11430,9 +11505,9 @@ function onBandChange(){
   }
 
   const ranges={E:{min:71,max:86,def:80,hint:'E-Band: 71–86 GHz'},
-                W:{min:92,max:115,def:100,hint:'W-Band: 92–115 GHz'},
+                W:{min:92,max:115,def:100,hint:'W-Band (Future): 92–115 GHz'},
                 V:{min:57,max:66,def:60,hint:'V-Band: 57-66 GHz'},
-                D:{min:130,max:175,def:150,hint:'D-Band: 130–175 GHz'}};
+                D:{min:130,max:175,def:150,hint:'D-Band (Future): 130–175 GHz'}};
   const r=ranges[band];
   const inp=document.getElementById('freq');
   inp.min=r.min;inp.max=r.max;
@@ -11494,9 +11569,9 @@ function populateEPowerForBand(selectId, band, currentProduct){
   if(!sel) return null;
   let opts;
   if(band === 'W'){
-    opts = [['ip100w','IP-100W']];
+    opts = [['ip100w','IP-100W (Future)']];   // v8.9f: roadmap product, not available today
   } else if(band === 'D'){
-    opts = [['ip100d','IP-100D']];
+    opts = [['ip100d','IP-100D (Future)']];   // v8.9f: roadmap product, not available today
   } else if(band === 'V'){ // V-Band PtP (Siklu by Ceragon) — radio params pending
     opts = [['eh614tx','EH-614TX'],['mpl260','MPL-260'],['mpl261','MPL-261'],['mht280','MPL-280']];
   } else { // E (or fall-through)
@@ -16540,7 +16615,7 @@ loadR001Grid();
       <h3 id="h-quickstart">&#9889; Quick start</h3>
       <ul>
         <li><strong>1. Choose mode.</strong> The <em>Band</em> selector at the top determines the mode:
-            <strong>Microwave</strong> = 4&ndash;42&nbsp;GHz products; <strong>E / W / D-Band</strong> = mmW products;
+            <strong>Microwave</strong> = 4&ndash;42&nbsp;GHz products; <strong>E-Band</strong> = mmW products (W / D-Band are Future);
             <strong>PtMP</strong> = 60&nbsp;GHz V-Band MultiHaul&nbsp;TG sectors (see the PtMP section). Microwave is listed first.</li>
         <li><strong>2. Pick the product.</strong> For MW select product (IP-20C, IP-50C/CX, RFU-D/D-HP &hellip;),
             frequency band, channel BW and configuration. For mmW select band, product variant and channel BW.</li>
@@ -16554,11 +16629,12 @@ loadR001Grid();
             enable it, and configure Band&nbsp;B. The aggregate capacity-vs-availability chart and headline tiles
             appear below the main results.</li>
       </ul>
+      <div class="help-tip"><strong>&#9889; Link Basic (v8.9f).</strong> For a quick design use the <strong>Link Basic</strong> tab: band, product, frequency, bandwidth, configuration, polarization, antennas, Max TX power, user spare, link length, target availability and rain, with the results that matter most. It works on the same link as <strong>Link Advanced</strong>; the <em>Advanced &#8599;</em> button opens it there with all settings.</div>
       <div class="help-tip">Don&apos;t know the distance or rain rate? Use the <strong>Site Location &amp; Climate</strong>
       map to pin both ends &mdash; distance, terrain profile and ITU-R rain rate are filled in automatically.</div>
 
       <h3 id="h-network">&#127760; Network planning</h3>
-      <p>The <strong>Network</strong> tab (top of the page) is for planning a whole network of links rather than one at a time. The same Leaflet map is shared with Single-Link view; switching tabs swaps the workspace but keeps the map context.</p>
+      <p>The <strong>Network Professional</strong> tab (top of the page) is for planning a whole network of links rather than one at a time. The same Leaflet map is shared with Single-Link view; switching tabs swaps the workspace but keeps the map context.</p>
       <p><strong>Finding things on the map (v8.3).</strong> Use the <em>Search site&hellip;</em> box at the map's top-right to jump to a site by name: type a few letters, pick from the drop-down (or press Enter for the first match), and the map centres on it, opens its popup, flashes a highlight ring, and scrolls its row into view in the Sites list. Clicking any <em>link line</em> on the map now also selects it in the <em>Link list</em> &mdash; the matching row is highlighted and scrolled into view (double-click the line to open it for design).</p>
 
       <h4 style="margin:10px 0 4px 0;color:var(--navy)">Loading sites onto the map</h4>
@@ -16629,7 +16705,7 @@ loadR001Grid();
       <ul>
         <li>Whenever you arrive at Single-Link from a network action, a <strong>blue context banner</strong> appears at the top of the left input panel showing the link being designed. Two buttons: <strong>&#10003; Save to Network</strong> commits the design (upgrades drafts silently, prompts before overwriting an existing designed link); <strong>&#10005; Cancel</strong> discards and returns to network.</li>
         <li>If results haven&apos;t computed yet (terrain still loading), the save asks to confirm or wait.</li>
-        <li>A <strong>pulsing yellow dot</strong> appears on the Network tab whenever Single-Link has unsaved edits. Manually switching tabs or closing the browser warns first.</li>
+        <li>A <strong>pulsing yellow dot</strong> appears on the Network Professional tab whenever Single-Link has unsaved edits. Manually switching tabs or closing the browser warns first.</li>
         <li>From Single-Link standalone (not arrived from network), <strong>+ Add Current Link</strong> in the toolbar pushes the current design into the network as a new link.</li>
       </ul>
 
@@ -16688,7 +16764,7 @@ It picks the cheapest edge, attaches the new site to that POP&apos;s tree, and r
         <tr><td><strong>Site peak / average capacity, Aggregation mode</strong></td><td>Per-site traffic assumptions used only in Stage&nbsp;3. <em>Regular</em> assumes statistical multiplexing, so one site bursting fits within the aggregate. <em>Conservative</em> assumes one site is at peak while all the others run at average; it is safer for links near the POP.</td></tr>
         <tr><td><strong>Root sites (POPs)</strong></td><td>Each POP gets its own tree and colour. POPs are never linked to each other.</td></tr>
       </table>
-      <p><strong>Fixed values worth knowing.</strong> The earth-bulge factor (k&nbsp;=&nbsp;4/3) and the 60% first-Fresnel clearance are fixed in the LOS engine used here; the single-link clearance criteria on the Link tab do not change them. Elevation data is terrain only (DEM / SRTM): buildings and trees are not modelled, so in urban areas &ldquo;verified&rdquo; can still be optimistic. Terrain is sampled at 8 points per km, between 30 and 200 samples per path, so paths longer than about 25&nbsp;km are undersampled.</p>
+      <p><strong>Fixed values worth knowing.</strong> The earth-bulge factor (k&nbsp;=&nbsp;4/3) and the 60% first-Fresnel clearance are fixed in the LOS engine used here; the single-link clearance criteria on the Link Advanced tab do not change them. Elevation data is terrain only (DEM / SRTM): buildings and trees are not modelled, so in urban areas &ldquo;verified&rdquo; can still be optimistic. Terrain is sampled at 8 points per km, between 30 and 200 samples per path, so paths longer than about 25&nbsp;km are undersampled.</p>
       <p><strong>Tuning tips.</strong> To get shorter links overall, lower the load factor and reduce both penalties; the result moves towards a pure MST. To get evenly sized trees, raise the load factor to around 0.2&ndash;0.5. For clean RF geometry, keep the penalties high but lower the angle threshold to what your antennas actually need, otherwise the 90&deg; rule forces long detours. When comparing runs, look at <em>Total distance</em> against <em>Violations</em> in the summary: it is the clearest view of the trade-off you are tuning, and because the LOS matrix is cached a re-run after a balancing or penalty change is instant.</p>
       <p><strong>Inputs</strong> mirror the standalone planner: antenna height and LOS frequency (Stage&nbsp;1), angle threshold + nodal + crossing penalties (Stage&nbsp;2 interference), load-balancing factor + site peak / average capacity + aggregation mode (Stages&nbsp;2&ndash;3), and a <em>Max LOS distance</em> cap (0 = check all pairs) that skips far-apart pairs before Stage&nbsp;1 to run faster. Root sites default to those you&apos;ve typed <strong>POP&nbsp;(Fiber)</strong> on the map (the red-diamond type from the site&apos;s icon picker); if no POP exists, <strong>Distribution&nbsp;Node</strong> sites are used as the roots instead. The picker pre-ticks them, and a <em>Root&nbsp;type</em> button re-selects exactly those at any time (alongside All / None). If neither type is set, the first site is ticked as a fallback, so either set the site types on the map first, or tick your roots manually before running. Two optional structural limits, <em>max links per POP</em> and <em>max chain hops</em>, cap hub fan-out and chain depth (0 disables each). The <strong>LOS matrix is cached (v8.4)</strong>: after a first run, changing only balancing, penalties, capacity, the limits or the root selection reuses the cached candidate / LOS set and rebuilds the topology instantly, so the DEM sweep is redone only when antenna height, LOS frequency, max link length, the LOS mode, or the site set change. Reopening the modal also restores your last inputs and root selection, so iterating is quick.</p>
       <p><strong>Which sites (v8.9a).</strong> The <em>Scope</em> row at the top of the dialog picks the site set: <em>Visible sites</em> (what the map shows after group show / hide and Show only; the default), <em>All sites</em> (hidden ones included), <em>Site group(s)</em> (tick one or more site groups from the Groups manager), or <em>Map selection</em> (select two or more sites with the Selection cursor, Shift / Ctrl click or drag a box, before opening the dialog). Roots are picked from the sites in scope, the LOS matrix is built for them only, and links to sites outside the scope are left untouched. So to plan one region, either Show only its group, or tick it here.</p>
@@ -16797,8 +16873,8 @@ It picks the cheapest edge, attaches the new site to that POP&apos;s tree, and r
             <li><strong>IP-100E</strong> &mdash; same radio performance as <strong>IP-50EX-P</strong> (TX <strong>+3&nbsp;dB</strong>, identical RSL, capacity and 250&nbsp;/&nbsp;500&nbsp;/&nbsp;1000&nbsp;/&nbsp;2000&nbsp;MHz channel set), but <strong>dual core</strong>: configurations are <strong>2+0&nbsp;/&nbsp;2+2&nbsp;/&nbsp;4+0</strong> only. There is no 1+0 or 1+1 &mdash; both cores are always carrying, so the Configuration list drops those two entries and defaults to 2+0.</li>
             <li><strong>IP-50EXA-P</strong> &mdash; same as IP-50EX(A) with TX power <strong>+6&nbsp;dB</strong> (i.e. +3&nbsp;dB above IP-50EX-P).</li>
           </ul>
-          <p><strong>Hiding tabs (v8.6).</strong> Tabs you do not use can be taken out of the strip. <strong>Network</strong> and <strong>Defaults</strong> hide and unhide <em>together</em> as a pair, from the &#128584;&nbsp;button in either view's header or from <strong>File &#9662; &rsaquo; View</strong>. Hiding them does <em>not</em> disable those modes: the tool switches into them from a number of places (opening a link from the map, <em>Add Current Link to Network</em>, the auto-plan flows), and blocking that would break working features. If an action needs one of those views, the pair is restored automatically and a message says why. The Link tab cannot be hidden, so there is always somewhere to be.</p>
-          <p><strong>&#128202; Range Slide tab (v8.6).</strong> A fourth tab turns max-distance results into the Ceragon &ldquo;Extending the Range&rdquo; fan slide, exporting to <strong>PPTX</strong> (native editable shapes), PNG, SVG and Excel. Each trace is a product &times; antenna &times; configuration, and may carry its own band, frequency and channel so a microwave hop can be compared on the same fan against the E-Band radios. No link-budget maths is duplicated: every distance comes from the same <code>findMaxDistAt()</code> and every capacity from the same <code>getCap()</code> the Link tab uses, driven through <code>computeWith()</code> with a temporary synthetic state that is restored afterwards, so your open design is never touched. The tab can be hidden from <strong>&#128584;&nbsp;Hide this tab</strong> at the top of its own controls column, or from <strong>File &#9662; &rsaquo; View</strong>, which is the <em>first</em> section of the File menu. The same entry flips to <em>Show Range Slide tab</em> to bring it back, and a message on screen names that path at the moment the tab is hidden. The choice is remembered between sessions, and hiding the tab while it is open returns you to the Link tab. The controls column scrolls independently of the slide preview, exactly as the settings column does on the Link tab.</p>
+          <p><strong>Hiding tabs (v8.6).</strong> Tabs you do not use can be taken out of the strip. <strong>Network</strong> and <strong>Defaults</strong> hide and unhide <em>together</em> as a pair, from the &#128584;&nbsp;button in either view's header or from <strong>File &#9662; &rsaquo; View</strong>. Hiding them does <em>not</em> disable those modes: the tool switches into them from a number of places (opening a link from the map, <em>Add Current Link to Network</em>, the auto-plan flows), and blocking that would break working features. If an action needs one of those views, the pair is restored automatically and a message says why. The Link Advanced tab cannot be hidden, so there is always somewhere to be.</p>
+          <p><strong>&#128202; Range Slide tab (v8.6).</strong> A fourth tab turns max-distance results into the Ceragon &ldquo;Extending the Range&rdquo; fan slide, exporting to <strong>PPTX</strong> (native editable shapes), PNG, SVG and Excel. Each trace is a product &times; antenna &times; configuration, and may carry its own band, frequency and channel so a microwave hop can be compared on the same fan against the E-Band radios. No link-budget maths is duplicated: every distance comes from the same <code>findMaxDistAt()</code> and every capacity from the same <code>getCap()</code> the Link Advanced tab uses, driven through <code>computeWith()</code> with a temporary synthetic state that is restored afterwards, so your open design is never touched. The tab can be hidden from <strong>&#128584;&nbsp;Hide this tab</strong> at the top of its own controls column, or from <strong>File &#9662; &rsaquo; View</strong>, which is the <em>first</em> section of the File menu. The same entry flips to <em>Show Range Slide tab</em> to bring it back, and a message on screen names that path at the moment the tab is hidden. The choice is remembered between sessions, and hiding the tab while it is open returns you to the Link Advanced tab. The controls column scrolls independently of the slide preview, exactly as the settings column does on the Link Advanced tab.</p>
           <p><strong>Default Capacity Frame Size and Reliability Method (v8.6).</strong> Both the Single-Link panel and the Defaults tab now open on <strong>Radio (aggregate)</strong> capacity and <strong>ITU-R&nbsp;P.530-17</strong>. Previously the Defaults tab started on 1518&nbsp;bytes and P.530-19 while Single-Link started on Radio and P.530-17, so a rule auto-planned in Defaults and the same link opened in Single-Link were computed against different assumptions. Both are still freely changeable; only the starting point moved. Saved Defaults sets keep whatever they were saved with.</p>
           <p><strong>IP-50CX 4+0 at 224&nbsp;MHz &mdash; aggregation offload ceiling (v8.6).</strong> A 4+0 IP-50CX at 224&nbsp;MHz is built from a <strong>Main</strong> unit and an <strong>Attached</strong> unit, two carriers each, with all four aggregated on the Main. The Attached unit's traffic has to cross the interconnect to reach the Main, and that offload path tops out at <strong>2.5&nbsp;Gbps</strong>. Capacity is therefore <em>Main's own two carriers, unrestricted, plus the Attached pair capped at 2.5&nbsp;Gbps</em> &mdash; at 2K&nbsp;QAM that is 4016&nbsp;+&nbsp;2500&nbsp;=&nbsp;<strong>6516&nbsp;Mbps (~6.5&nbsp;Gbps)</strong> rather than the 8032&nbsp;Mbps four carriers would otherwise give. The ceiling is modelled on the offload path, not as a flat 6.5&nbsp;Gbps link cap, so it also bites at lower modulations where the four-carrier total is under 6.5&nbsp;Gbps but the Attached pair alone still exceeds 2.5&nbsp;Gbps. When active, the Capacity readout is labelled <em>offload-limited</em> instead of <em>&times;4</em>. Applies to IP-50CX 4+0 at 224&nbsp;MHz only.</p>
           <p><strong>W-Band and D-Band products.</strong> W-Band offers <strong>IP-100W</strong> and D-Band offers <strong>IP-100D</strong> (renamed from IP-50W&nbsp;/&nbsp;IP-50D in v8.6). Both remain <em>placeholders</em>: the product is in the catalogue and the link geometry, atmospheric and rain models are live, but published TX&nbsp;/&nbsp;RSL&nbsp;/&nbsp;capacity data is still pending, so their radio figures are provisional. Designs and Defaults rules saved under the old names are migrated automatically on load.</p>
@@ -16951,8 +17027,8 @@ It picks the cheapest edge, attaches the new site to that POP&apos;s tree, and r
       <table class="help-deftable">
         <tr><th>Control</th><th>What it does</th></tr>
         <tr><td>Distance</td><td>Hop length. Set manually or auto-filled when both sites are pinned on the map.</td></tr>
-        <tr><td>&#128207; Max</td><td>Panel showing the maximum range for each modulation and target availability,
-            given the current radio, antenna and rain settings.</td></tr>
+        <tr><td>Max distance</td><td>The maximum range of each modulation at the target availability is in the <em>Max distance per modulation</em>
+            view of the Range Sweep Report (click a row to use that distance). Without site coordinates the distance follows the reference modulation's range automatically.</td></tr>
         <tr><td>Rain Zone</td><td>ITU-R rain region (A&ndash;Q) or <strong>Manual</strong> for a custom rate.
             <strong>From Map</strong> uses the fetched ITU-R P.837-8 rain rate.</td></tr>
         <tr><td>Target Availability</td><td>Yearly uptime target (e.g. 99.995&nbsp;% &asymp; 26&nbsp;min/yr downtime).
@@ -17499,6 +17575,7 @@ It picks the cheapest edge, attaches the new site to that POP&apos;s tree, and r
 
       <h3 id="h-charts">&#128203; Tables &amp; charts</h3>
       <ul>
+        <li><strong>Range Sweep Report views (v8.9f)</strong> &mdash; one card with four views: <em>Range sweep</em> (table over a distance range), <em>Max distance per modulation</em> (maximum distance and capacity at the target availability; click a row to use that distance), <em>Capacity vs availability</em> and <em>Distance vs availability</em> (the charts below).</li>
         <li><strong>Capacity vs Availability</strong> &mdash; each point is the real availability of a modulation
             at the current link distance.</li>
         <li><strong>Distance vs Availability</strong> &mdash; availability vs distance for every modulation.
@@ -17519,12 +17596,12 @@ It picks the cheapest edge, attaches the new site to that POP&apos;s tree, and r
 
       <h3 id="h-layout">&#8644; Tabs &amp; card layout (v8.9e)</h3>
       <ul>
-        <li><strong>Tab order.</strong> Drag any tab in the tab strip (Link, Network, Defaults, Range Slide) to move it; a blue edge shows where it lands. <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>&larr;</kbd>/<kbd>&rarr;</kbd> moves the open tab one place. The order is remembered in this browser.</li>
-        <li><strong>Start tab.</strong> The tool opens on the first visible tab of the strip. Hidden tabs are skipped, and the factory order opens on Link.</li>
+        <li><strong>Tab order.</strong> Drag any tab in the tab strip (Link Basic, Link Advanced, Network Professional, Defaults, Range Slide) to move it; a blue edge shows where it lands. <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>&larr;</kbd>/<kbd>&rarr;</kbd> moves the open tab one place. The order is remembered in this browser.</li>
+        <li><strong>Start tab.</strong> The tool opens on the first visible tab of the strip. Hidden tabs are skipped, and the factory order opens on Link Basic. A tab clicked while the page is loading is kept.</li>
         <li><strong>Hide tabs.</strong> <em>File &#9662; &rsaquo; View</em> hides or shows the Range Slide tab and the Network &amp; Defaults pair; a tab keeps its place when it comes back.</li>
-        <li><strong>Collapse cards.</strong> Every Link tab result card has a &#9650;/&#9660; button in its header: Link Budget Detail, Modulation Performance (Band A and B), Site Location &amp; Climate, Capacity vs Availability, Distance vs Availability, Multi-Band Aggregation and Range Sweep Report (BTA opens and closes by clicking its header). <em>Collapse all</em> in the top bar collapses the visible cards; <em>Expand all</em> opens every card, including one hidden at that moment (Range Sweep while Multi-Band is on), so no card comes back collapsed.</li>
-        <li><strong>Reorder cards.</strong> Drag a Link tab card by the &#10303; handle at the left of its header; a blue line shows where it drops. The footer stays last. The order is remembered in this browser. The Defaults tab cards collapse and reorder the same way (v8.9a).</li>
-        <li><strong>Pinned Link toolbar.</strong> The Link tab toolbar (File, View, Fetch Climate Data, Add link to Network, Undo / Redo, baseline, Clear Link, Clear highlights) stays in view under the page header: when its own place scrolls out of sight it is pinned at the top. <em>File &#9662; &rsaquo; View &rsaquo; Pin Link toolbar</em> turns this off or on. While the Site Location card is collapsed the toolbar moves above the card, so it is never hidden.</li>
+        <li><strong>Collapse cards.</strong> Every Link Advanced tab result card has a &#9650;/&#9660; button in its header: Link Budget Detail, Modulation Performance (Band A and B), Site Location &amp; Climate, Multi-Band Aggregation and Range Sweep Report (which holds the Capacity vs Availability and Distance vs Availability charts) (BTA opens and closes by clicking its header). <em>Collapse all</em> in the top bar collapses the visible cards; <em>Expand all</em> opens every card, including one hidden at that moment (Range Sweep while Multi-Band is on), so no card comes back collapsed.</li>
+        <li><strong>Reorder cards.</strong> Drag a Link Advanced tab card by the &#10303; handle at the left of its header; a blue line shows where it drops. The footer stays last. The order is remembered in this browser. The Defaults tab cards collapse and reorder the same way (v8.9a).</li>
+        <li><strong>Pinned Link toolbar.</strong> The Link Advanced tab toolbar (File, View, Fetch Climate Data, Add link to Network, Undo / Redo, baseline, Clear Link, Clear highlights) stays in view under the page header: when its own place scrolls out of sight it is pinned at the top. <em>File &#9662; &rsaquo; View &rsaquo; Pin Link toolbar</em> turns this off or on. While the Site Location card is collapsed the toolbar moves above the card, so it is never hidden.</li>
         <li><strong>Reset.</strong> <em>File &#9662; &rsaquo; View &rsaquo; Reset tab order</em> and <em>Reset Link card order</em> restore the factory layout; each shows <em>default</em> or <em>custom</em>.</li>
       </ul>
 
@@ -17553,7 +17630,7 @@ It picks the cheapest edge, attaches the new site to that POP&apos;s tree, and r
         redrawn and the full link budget is recomputed automatically. Files saved by older LBC versions remain
         loadable &mdash; a console note flags the version mismatch but values are restored on a best-effort basis
         (missing fields fall back to current defaults).</li>
-        <li><strong>Pathloss CSV (v7.8, v8.9b)</strong> &mdash; File &rsaquo; Export Pathloss on the Link tab, and the Network report, write the same 41-column CSV (sites, heights, antennas, per-end TX frequency and power, radio ID; UTF-8, no comment lines). Import it in Pathloss V5 / V6 with File &rarr; Network &rarr; Import Network Data.</li>
+        <li><strong>Pathloss CSV (v7.8, v8.9b)</strong> &mdash; File &rsaquo; Export Pathloss on the Link Advanced tab, and the Network report, write the same 41-column CSV (sites, heights, antennas, per-end TX frequency and power, radio ID; UTF-8, no comment lines). Import it in Pathloss V5 / V6 with File &rarr; Network &rarr; Import Network Data.</li>
         <li><strong>Configuration templates (v8.7)</strong> &mdash; File &rsaquo; Save as Template&hellip; saves the radio, frequency, BW, configuration, antennas, SD, losses, reliability method and target as a named template (antenna heights optional) and Apply Template&hellip; applies it to another link; sites, distance, terrain, climate and obstacles are kept. Templates export / import as .json, and <em>Apply configuration template&hellip;</em> in the Network view applies one to many links at once.</li>
         <li><strong>Range Sweep &mdash; Export</strong> &mdash; exports the generated capacity&nbsp;vs&nbsp;distance
         sweep table to a colour-coded <code>.xlsx</code> workbook.</li>
@@ -17672,6 +17749,13 @@ It picks the cheapest edge, attaches the new site to that POP&apos;s tree, and r
       <p>Reverse chronological, one row per feature. v7.5, v7.9, v8.0, v8.1 and v8.2 are exact release dates; v7.6, v7.7 and v7.8 dates are approximate (they sit between v7.5 and v7.9, all in mid-June 2026).</p>
       <table class="help-deftable">
         <tr><th style="white-space:nowrap">Version</th><th style="white-space:nowrap">Date</th><th>Feature</th><th>Description</th></tr>
+<tr><td rowspan="7" style="vertical-align:top;white-space:nowrap"><strong>v8.9f</strong></td><td rowspan="7" style="vertical-align:top;white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text2)">2026-12-10</td><td><strong>Link Basic tab (new)</strong></td><td>Simplified link view for basic users (Microwave, E-Band, V-Band, PtMP, Multi-Band): essential inputs only, with Modulation Performance, Site Location &amp; Climate and the Range Sweep Report. Same link as Link Advanced.</td></tr>
+<tr><td><strong>Tab names</strong></td><td>Link &rarr; <b>Link Advanced</b>, Network &rarr; <b>Network Professional</b>. Default order: Link Basic, Link Advanced, Network Professional, Defaults, Range Slide.</td></tr>
+<tr><td><strong>Range Sweep Report views</strong></td><td>Range sweep, Max distance per modulation, Capacity vs availability and Distance vs availability in one card (both Link tabs); the Max button next to Distance is removed.</td></tr>
+<tr><td><strong>W-Band / D-Band (Future)</strong></td><td>W-Band, D-Band, IP-100W and IP-100D are marked (Future) on every tab: roadmap products, not available today.</td></tr>
+<tr><td><strong>Reports</strong></td><td>Network Report: E-band links show the selected product (not IP-50E); Radio Model and Radio ID are separate columns. Link PDF: correct product (not IP-20C) and path length in the header.</td></tr>
+<tr><td><strong>Pathloss import</strong></td><td>Full Site Name used instead of the Call Sign; stray site names and misplaced coordinates fixed.</td></tr>
+<tr><td><strong>Fixes</strong></td><td>ASD / SYM ASD kept when a link is reopened from the Network. Clicking a Max range row now applies that distance. Link PDF works without a terrain profile.</td></tr>
 <tr><td rowspan="8" style="vertical-align:top;white-space:nowrap"><strong>v8.9e</strong></td><td rowspan="8" style="vertical-align:top;white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text2)">2026-11-13</td><td><strong>Defaults: Units</strong></td><td>Global Defaults &rsaquo; Units: Auto (follows the Standard), Metric (km, m) or Imperial (mi, ft). Sets the unit of the rule From / To, PtMP range, import preview and Auto-Plan report distances; rules stay stored in km.</td></tr>
 <tr><td><strong>Defaults: Max TX Power, Band B</strong></td><td>New Band B (Multi-Band) Max TX Power cap, independent of Band A and applied to the Band B card. Global Defaults layout: Band B cap under Band A, Target availability MW and mmW on one line.</td></tr>
 <tr><td><strong>Tab order</strong></td><td>Drag tabs to reorder them, or Alt+Shift+&larr;/&rarr;; the order is remembered and the tool opens on the first visible tab. File &rsaquo; View &rsaquo; Reset tab order.</td></tr>
@@ -18784,7 +18868,7 @@ function exportRangeReportXlsx(){
     cs(row,0,`Range Sweep Report — ${f} GHz · ${bw} MHz · ${pol} Pol`,'s',ST_TTL);
     for(let c=1;c<NC;c++)cs(row,c,'','s',ST_TTL);
     mgc(row,0,row,NC-1);row++;
-    cs(row,0,`Frame: ${CAP_SIZES[fi]} · Band: ${state.isMW?(state.mwProduct+' '+state.mwBand+' GHz'):calc.band+'-Band'} · RSSI = unfaded RX at highest modulation`,'s',ST_SUB);
+    cs(row,0,`Frame: ${CAP_SIZES[fi]} · Band: ${state.isMW?(state.mwProduct+' '+state.mwBand+' GHz'):lbcBandName(calc.band)} · RSSI = unfaded RX at highest modulation`,'s',ST_SUB);
     mgc(row,0,row,NC-1);row++;
 
     // Column headers
@@ -18893,8 +18977,9 @@ function _doGeneratePdfReport(){
   const _eA=_td?.elevations?.length>=2?_td.elevations[0]:null;
   const _eB=_td?.elevations?.length>=2?_td.elevations[_td.elevations.length-1]:null;
   const _cv=m=>fcc?m/0.3048:m;
-  const elevA=isFinite(_eA)?_cv(_eA).toFixed(0):'—', elevB=isFinite(_eB)?_cv(_eB).toFixed(0):'—';
-  const _ag=(e,h)=>(isFinite(e)&&isFinite(parseFloat(h)))?(_cv(e)+parseFloat(h)).toFixed(0):'—';
+  // v8.9f: Number.isFinite, since isFinite(null) is true and null.toFixed() stopped the PDF when no terrain profile was loaded
+  const elevA=Number.isFinite(_eA)?_cv(_eA).toFixed(0):'—', elevB=Number.isFinite(_eB)?_cv(_eB).toFixed(0):'—';
+  const _ag=(e,h)=>(Number.isFinite(e)&&isFinite(parseFloat(h)))?(_cv(e)+parseFloat(h)).toFixed(0):'—';
   const aslA=_ag(_eA,hA), aslB=_ag(_eB,hB);
   const dist=fcc?(state.distance/1.60934).toFixed(2):state.distance.toFixed(2);
 
@@ -18947,8 +19032,11 @@ function _doGeneratePdfReport(){
   doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(navy);
   doc.text('CERAGON LINK BUDGET REPORT',mx,my+6);
   doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(grey);
-  const product=state.isMW?(state.mwProduct||'IP-20C'):'IP-20C';
-  doc.text(product+' · '+freqStr+' · '+bwStr+' · '+polStr+' · '+du,mx,my+12);
+  /* v8.9f: the header named every mmW link "IP-20C" (an E-band IP-100E link
+     printed "IP-20C · 80 GHz"). Use the product selected on the Radio card. */
+  const productPlain=state.isMW?(state.mwProduct||'IP-20C'):(state.eBandProduct||'IP-50E');
+  const product=lbcFutureLbl(productPlain);
+  doc.text(product+' · '+freqStr+' · '+bwStr+' · '+polStr+' · '+dist+' '+du,mx,my+12);   // v8.9f: path length was missing (header ended in a bare "km")
   doc.text('Generated: '+new Date().toISOString().slice(0,16).replace('T',' '),mx,my+17);
   doc.text('Method: '+methodStr,mx+100,my+17);
 
@@ -19172,8 +19260,8 @@ function _doGeneratePdfReport(){
       });
 
       // Per-band configuration table
-      const labA=state.isMW?('MW '+c.mwBand+' GHz · '+(state.mwProduct||'IP-20C')):((state.freq>=130?'D':state.freq>=92?'W':'E')+'-band '+state.freq.toFixed(1)+' GHz');
-      const labB=state.mb.band==='MW'?('MW '+state.mb.mwBand+' GHz · '+(state.mb.mwProduct||'IP-20C')):(state.mb.band+'-band '+state.mb.freq.toFixed(1)+' GHz');
+      const labA=state.isMW?('MW '+c.mwBand+' GHz · '+(state.mwProduct||'IP-20C')):(lbcBandName(state.freq>=130?'D':state.freq>=92?'W':'E')+' '+state.freq.toFixed(1)+' GHz · '+lbcFutureLbl(state.eBandProduct||''));   // v8.9f: product shown for mmW too
+      const labB=state.mb.band==='MW'?('MW '+state.mb.mwBand+' GHz · '+(state.mb.mwProduct||'IP-20C')):(lbcBandName(state.mb.band)+' '+state.mb.freq.toFixed(1)+' GHz · '+lbcFutureLbl(state.mb.eBandProduct||''));   // v8.9f
       const top=arr=>arr.length?arr[arr.length-1]:null;
       const tA=top(stAp), tB=top(stBp);
       doc.autoTable({
@@ -19254,7 +19342,7 @@ function _doGeneratePdfReport(){
     if(/^Site_?A$/i.test(a) && /^Site_?B$/i.test(b)) return '';
     return (a || 'A') + '-' + (b || 'B') + '_';
   })();
-  const fname='LBC_Report_'+_pairPart+product+'_'+(state.isMW?c.mwBand+'GHz':state.freq+'GHz')+'_'+bwStr.replace(' ','')+'_'+new Date().toISOString().slice(0,10)+'.pdf';
+  const fname='LBC_Report_'+_pairPart+productPlain.replace(/[^A-Za-z0-9.\-]+/g,'')+'_'+(state.isMW?c.mwBand+'GHz':state.freq+'GHz')+'_'+bwStr.replace(' ','')+'_'+new Date().toISOString().slice(0,10)+'.pdf';
   doc.save(fname);
 }
 
@@ -20113,9 +20201,9 @@ function populateMbBandBControls(){
   const fHint = document.getElementById('mbBandB_freqHint');
   if(fInp && !isB_MW){
     const ranges = {E:{min:71,max:86,def:80,hint:'E-Band: 71 – 86 GHz'},
-                    W:{min:92,max:115,def:100,hint:'W-Band: 92 – 115 GHz'},
+                    W:{min:92,max:115,def:100,hint:'W-Band (Future): 92 – 115 GHz'},
                     V:{min:57,max:66,def:60,hint:'V-Band: 57-66 GHz'},
-                D:{min:130,max:175,def:150,hint:'D-Band: 130 – 175 GHz'}};
+                D:{min:130,max:175,def:150,hint:'D-Band (Future): 130 – 175 GHz'}};
     const r = ranges[mb.band];
     fInp.min = r.min; fInp.max = r.max;
     if(!isFinite(mb.freq) || mb.freq < r.min || mb.freq > r.max){ mb.freq = r.def; }
@@ -20453,7 +20541,7 @@ const P19_DN75_B64="H4sIAK1uKGoC/+y9h5NkSXLe2ale5kutdVaW1q2me/T0iBWzi8UuABLAHo8E
 // ════════════════════════════════════════════════════════════════════════════
 const LBC_DESIGN_FORMAT  = 'ceragon-lbc-design';
 const LBC_DESIGN_VERSION = '1.0';
-const LBC_TOOL_VERSION   = 'v8.9e';
+const LBC_TOOL_VERSION   = 'v8.9f';
 
 // ---- helpers --------------------------------------------------------------
 function _lbcReadSite(site){
@@ -20874,7 +20962,12 @@ function _lbcSyncDomFromState(){
   // --- Space Diversity ---
   try{
     const sdChk = $('sdChk'); if(sdChk) sdChk.checked = !!state.sdEnabled;
-    if(state.sdMode!=='BBS') state.sdMode='BBC';
+    // v8.9f: keep ASD / SYM ASD on load. This line predates v8.8c and forced every
+    // mode except BBS back to BBC, so an ASD link opened from the Network (or via
+    // undo / template / session restore) reverted to BBC. showHideSdCard() below
+    // still falls back to BBC where the product / config does not allow the mode.
+    if(!['BBC','BBS','ASD','SYMASD'].includes(state.sdMode)) state.sdMode='BBC';
+    if(state.sdAsdSingle!=='A') state.sdAsdSingle='B';
     const sdm=$('sdModeSel'); if(sdm) sdm.value=state.sdMode;
     ['A','B'].forEach(k=>{ const el=$('sdDivLoss'+k); if(el){ const x=state['sdDivExtra'+k]; el.value=(x!=null&&isFinite(x)&&x>0)?x:''; } });   // v8.8b: additional loss; a legacy total converts in updateDivAntHints()
     if(typeof showHideSdCard === 'function') showHideSdCard();
@@ -22984,6 +23077,12 @@ function _plFindSiteRecords(view, u8, N){
     // plausible ground level / mast height (metres, or feet in imperial files)
     if(!fin(elev) || elev < -1600 || elev > 30000) continue;
     if(!fin(hgt)  || hgt  <= 0   || hgt  > 1650)  continue;
+    /* v8.9f: a read that straddles two fields gives sub-normal numbers (an
+       elevation of 1e-154, a mast of 5e-315 m) that passed the range test, and
+       being first it hid the real record 4 bytes later: Site A landed at
+       (-0.0045, 10.35) in Gabon instead of India. A real mast is at least 0.1 m
+       and a real ground level is 0 or at least 1 mm. */
+    if(hgt < 0.1 || (elev !== 0 && Math.abs(elev) < 1e-3)) continue;
     if(recs.length && off - recs[recs.length - 1].quad < 64) continue;  // same record
     recs.push({
       quad: off,
@@ -22993,10 +23092,32 @@ function _plFindSiteRecords(view, u8, N){
       antHgt_m: Math.abs(hgt - 222.222) < 1e-3 ? null : +hgt.toFixed(2),   // v8.7b: 222.222 means not set
       unitMark: view.getFloat64(off - 8, true),   // v8.9a: a default length stored in the file's own unit (4.572 m or 16.404 ft)
       azimuth:  +view.getFloat64(off + 32, true).toFixed(2),
-      name: _plNameBeforeOffset(u8, off, N)
+      name: _plSiteNameAt(u8, off - 288, 48) || _plSiteNameAt(u8, off - 96, 16) || _plNameBeforeOffset(u8, off, N),
+      callSign: _plSiteNameAt(u8, off - 96, 16)
     });
   }
   return recs;
+}
+
+/* v8.9f: the site record holds the Site Name (up to 47 characters) 288 bytes
+   before the coordinates and the Call Sign (up to 15) 96 bytes before. The old
+   scan took the last text before the coordinates, which was the Call Sign
+   (so "I-HP-DRMS-ENB-9007" and "...-9021" both became "I-HP-DRMS-ENB-9"), or,
+   when the antenna height happened to be printable (38.4 = "333333C@"), the
+   bytes of that number ("@333333C@"). Read the fields directly; the old scan is
+   kept as the last fallback for layouts where they are empty. */
+function _plSiteNameAt(u8, start, maxLen){
+  if(start < 0 || start + maxLen > u8.length) return null;
+  let s = '';
+  for(let i = start; i < start + maxLen; i++){
+    const c = u8[i];
+    if(c === 0) break;
+    if(c < 0x20 || c > 0x7e) return null;
+    s += String.fromCharCode(c);
+  }
+  s = s.trim();
+  if(!s || s.length >= maxLen || !/[A-Za-z0-9]/.test(s)) return null;
+  return s;
 }
 
 // Last NUL-terminated printable run before `quad`, cleaned of any leading
@@ -23164,7 +23285,7 @@ function _plOpenReviewModal(p, fname){
 
   const rows = [
     ['Band',           p.isMW===true  ? ('Microwave — ' + (p.mwBand ?? '?') + ' GHz')
-                     : p.isMW===false ? ((p.freqGHz>=130?'D':p.freqGHz>=89?'W':'E')+'-Band')
+                     : p.isMW===false ? lbcBandName(p.freqGHz>=130?'D':p.freqGHz>=89?'W':'E')
                      :                  null],
     ['Frequency',      p.freqMHz != null ? (p.freqMHz + ' MHz') : null],
     ['Channel BW',     p.bwMHz != null ? (p.bwMHz + ' MHz') : null],
@@ -28011,7 +28132,10 @@ window.AUTOPLAN = (function(){
       else                    band = 'E';
       freq = st.freq;
     }
-    const product = st.isMW ? (st.mwProduct || '—') : (band==='E' ? 'IP-50E' : (band==='W' ? 'IP-100W' : (band==='D' ? 'IP-100D' : '—')));
+    // v8.9f: E-band now reports the product actually selected (state.eBandProduct);
+    // it was hardcoded to 'IP-50E', so IP-100E / IP-50EX(A) / -P / EXA-P links were
+    // labelled IP-50E in the link table, popup, KML and XLS/PDF network reports.
+    const product = st.isMW ? (st.mwProduct || '—') : (band==='E' ? (st.eBandProduct || 'IP-50E') : (band==='W' ? 'IP-100W' : (band==='D' ? 'IP-100D' : '—')));
     // v8.2.2: Read computed results from the *actual* DOM IDs the calculator
     // writes to. Previous IDs (v_availY / v_avail / v_fm) didn't exist, so
     // availability always came back as null — which then rendered as "0.000%"
@@ -28863,7 +28987,7 @@ window.AUTOPLAN = (function(){
     try{ const st=l.design&&l.design.state; if(st){ if(st.freqMHz) return st.freqMHz/1000; if(st.isMW&&st.mwBand) return +st.mwBand; if(st.freq) return +st.freq; } }catch(_){}
     return null;
   }
-  function _bandOf(f){ if(f==null) return null; if(f<=43.5 && typeof detectMwBand==='function'){ const d=detectMwBand(Math.round(f*1000)); if(d) return d+' GHz'; } const bands=[4,5,6,7,8,10,11,13,15,18,23,24,26,28,32,38,42]; if(f<=43.5){ return bands.reduce((p,q)=>Math.abs(q-f)<Math.abs(p-f)?q:p)+' GHz'; } if(f>=57&&f<=66) return 'V-Band'; if(f>=71&&f<=86) return 'E-Band'; if(f>=92&&f<=115) return 'W-Band'; if(f>=130&&f<=175) return 'D-Band'; return f.toFixed(1)+' GHz'; }
+  function _bandOf(f){ if(f==null) return null; if(f<=43.5 && typeof detectMwBand==='function'){ const d=detectMwBand(Math.round(f*1000)); if(d) return d+' GHz'; } const bands=[4,5,6,7,8,10,11,13,15,18,23,24,26,28,32,38,42]; if(f<=43.5){ return bands.reduce((p,q)=>Math.abs(q-f)<Math.abs(p-f)?q:p)+' GHz'; } if(f>=57&&f<=66) return 'V-Band'; if(f>=71&&f<=86) return 'E-Band'; if(f>=92&&f<=115) return 'W-Band (Future)'; if(f>=130&&f<=175) return 'D-Band (Future)'; return f.toFixed(1)+' GHz'; }
   function _itemLabel(kind,id){ if(kind==='site'){ const x=_siteById(id); return x?x.name:null; } const l=_linkById(id); return l?_linkDisplayName(l):null; }
   function _itemsOf(kind){ return kind==='site'?N.sites.map(x=>x.id):N.links.map(x=>x.id); }
   window.netOpenGroupManager=function(){
@@ -29712,7 +29836,14 @@ window.AUTOPLAN = (function(){
           aId: l.aId, bId: l.bId,
           name: l.name || '',
           design: l.design || null,
-          summary: l.summary || {},
+          // v8.9f: heal summaries saved by v8.9e and earlier, where every E-band
+          // link was stored as 'IP-50E' regardless of the selected product
+          summary: (function(sm, st){
+            sm = sm || {};
+            if(st && !st.isMW && st.eBandProduct && sm.band === 'E' && sm.product === 'IP-50E' && st.eBandProduct !== 'IP-50E')
+              sm = Object.assign({}, sm, { product: st.eBandProduct });
+            return sm;
+          })(l.summary, l.design && l.design.state),
           isDraft: l.isDraft === true || (!l.design),  // v8.1: preserve / infer draft state
           importData: l.importData || null,            // v8.7: imported link data
           style: l.style || null,
@@ -32879,9 +33010,12 @@ window.AUTOPLAN = (function(){
       // Prefer explicit human-readable band labels where available.
       if(sm.band === 'MW') row.band = 'Microwave';
       else if(sm.band === 'E') row.band = 'E-Band';
-      else if(sm.band === 'W') row.band = 'W-Band';
-      else if(sm.band === 'D') row.band = 'D-Band';
+      else if(sm.band === 'W') row.band = 'W-Band (Future)';
+      else if(sm.band === 'D') row.band = 'D-Band (Future)';
       row.product  = sm.product || s.mwProduct || s.eBandProduct || '—';
+      // v8.9f: the design state is authoritative for the E-band product
+      if(!s.isMW && sm.band === 'E' && s.eBandProduct && row.product === 'IP-50E') row.product = s.eBandProduct;
+      row.product = lbcFutureLbl(row.product);   // v8.9f: IP-100W / IP-100D (Future)
       row.freq     = isFinite(+s.freq) ? +s.freq : (sm.freq || null);
       row.bw       = isFinite(+s.bw)   ? +s.bw   : (sm.bw   || null);
       row.config   = sm.configuration || s.config || '—';
@@ -33065,7 +33199,9 @@ window.AUTOPLAN = (function(){
       if(!rid && link.plImport && link.plImport.radioId) rid = link.plImport.radioId;
       if(!rid && link.importData && link.importData.radioId) rid = link.importData.radioId;
       row.x_radioId = rid || null;
-      row.x_radio = rid || (s.isMW ? s.mwProduct : (s.eBandProduct || row.product)); }
+      // v8.9f: Radio Model is the product (e.g. IP-50CX) and Radio ID the full script
+      // ID (e.g. IP50CX-15-28X-A_4504); the model column used to repeat the ID.
+      row.x_radio = s.isMW ? s.mwProduct : (s.eBandProduct || row.product); }
     // antennas (TR = main, DR = diversity)
     const lib = window.RPE_LIBRARY, iface = link.iface || {};
     const uA = fcc ? ' ft' : ' m';
@@ -35777,8 +35913,8 @@ window.RPE_LIBRARY = (function(){
     { key: '42',  label: '42 GHz',        minMHz: 40500,  maxMHz: 43500  },
     { key: '60',  label: '60 GHz',        minMHz: 57000,  maxMHz: 66000  },
     { key: 'E',   label: 'E-Band 80 GHz', minMHz: 71000,  maxMHz: 86000  },
-    { key: 'W',   label: 'W-Band 100 GHz',minMHz: 92000,  maxMHz: 114000 },
-    { key: 'D',   label: 'D-Band 150 GHz',minMHz:130000,  maxMHz: 174000 }
+    { key: 'W',   label: 'W-Band 100 GHz (Future)',minMHz: 92000,  maxMHz: 114000 },
+    { key: 'D',   label: 'D-Band 150 GHz (Future)',minMHz:130000,  maxMHz: 174000 }
   ];
 
   // ── Standard antenna sizes with overlap tolerance. The estimated
@@ -37206,8 +37342,8 @@ window.RADIO_LIBRARY = (function(){
     { key: '42',  label: '42 GHz',        minMHz: 40500,  maxMHz: 43500  },
     { key: '60',  label: '60 GHz',        minMHz: 57000,  maxMHz: 66000  },
     { key: 'E',   label: 'E-Band 80 GHz', minMHz: 71000,  maxMHz: 86000  },
-    { key: 'W',   label: 'W-Band 100 GHz',minMHz: 92000,  maxMHz: 114000 },
-    { key: 'D',   label: 'D-Band 150 GHz',minMHz:130000,  maxMHz: 174000 }
+    { key: 'W',   label: 'W-Band 100 GHz (Future)',minMHz: 92000,  maxMHz: 114000 },
+    { key: 'D',   label: 'D-Band 150 GHz (Future)',minMHz:130000,  maxMHz: 174000 }
   ];
 
   // v8.0: Ceragon noise-figure table — supplied by Ronen. Used to derive
@@ -41812,8 +41948,8 @@ window.INTERFERENCE_ENGINE = (function(){
             <select id="rsgBand" onchange="rsgOnBandChange()">
               <option value="E">E-Band (71&ndash;86 GHz)</option>
               <option value="V">V-Band (57&ndash;66 GHz)</option>
-              <option value="W">W-Band (92&ndash;115 GHz)</option>
-              <option value="D">D-Band (130&ndash;175 GHz)</option>
+              <option value="W">W-Band (92&ndash;115 GHz) (Future)</option>
+              <option value="D">D-Band (130&ndash;175 GHz) (Future)</option>
             </select></div>
           <div class="fld" id="rsgFreqFld"><div class="lbl">Frequency (GHz)</div>
             <input type="number" id="rsgFreq" value="80" step="0.5" onchange="rsgOnFreqChange()"></div>
@@ -42482,7 +42618,7 @@ function rsgRowsReconcile(){
   (RSG.rows || []).forEach((r, i) => { try{ rsgSetRow(i, 'band', r.band || ''); }catch(_){} });
 }
 function rsgProdKey(row){ return row && row._agg ? ('MB '+row.product) : ((row && row.product) || '?'); }
-function rsgProdLabel(row){ return row._agg ? ('IP-50CX + '+(p3Is(row.product)?p3Name(row.product):row.product)+' (MB)') : (p3Is(row.product) ? p3Name(row.product) + ' (3rd party)' : row.product); }
+function rsgProdLabel(row){ return row._agg ? ('IP-50CX + '+(p3Is(row.product)?p3Name(row.product):row.product)+' (MB)') : (p3Is(row.product) ? p3Name(row.product) + ' (3rd party)' : lbcFutureLbl(row.product)); }
 // the IP-50CX carrier of an aggregated trace (panel settings; antenna 'auto' =
 // the microwave size closest to the trace's mmW antenna, i.e. one dual-band dish)
 function rsgMbMwRow(row, o){
@@ -42504,7 +42640,7 @@ function rsgMbMwRow(row, o){
 function rsgModRanges(oGlobal, row, avail){
   const o = rsgRowOpts(oGlobal, row);
   const valid = rsgProductChoices(o);
-  if(valid.indexOf(row.product) < 0) return { err: row.product+' is not a '+(o.isMW ? ('microwave '+o.mwBand+' GHz') : (o.band+'-Band'))+' product' };
+  if(valid.indexOf(row.product) < 0) return { err: row.product+' is not a '+(o.isMW ? ('microwave '+o.mwBand+' GHz') : (lbcBandName(o.band)))+' product' };
   return rsgWithState(rsgOverride(o, row), () => {
     let mods;
     try { mods = (computeWith(Object.assign({}, state, {distance:1})).mods)||[]; }
@@ -42517,7 +42653,7 @@ function rsgModRanges(oGlobal, row, avail){
       if(d > 0.06) out.push({ mod:m.mod, cap, dist:d });
     });
     if(!out.length) return { err:'no range at '+avail+'%' };
-    return { list: out, bandLbl: o.isMW ? (o.mwBand+' GHz') : (o.band+'-Band'), bw: o.bw };
+    return { list: out, bandLbl: o.isMW ? (o.mwBand+' GHz') : (lbcBandName(o.band)), bw: o.bw };
   });
 }
 // v8.7 multi-band aggregation: the longest distance at which
@@ -42573,7 +42709,7 @@ function rsgSolve(oGlobal, row){
   const valid = rsgProductChoices(o);
   if(valid.indexOf(row.product) < 0)
     return { err: row.product + ' is not a '
-                + (o.isMW ? ('microwave ' + o.mwBand + ' GHz') : (o.band + '-Band'))
+                + (o.isMW ? ('microwave ' + o.mwBand + ' GHz') : (lbcBandName(o.band)))
                 + ' product — set this trace\'s band, or pick a different radio' };
   const ov = rsgOverride(o, row);
   return rsgWithState(ov, () => {
@@ -42615,7 +42751,7 @@ function rsgSolve(oGlobal, row){
     }
     const d = findMaxDistAt(fit.mod, rsgAvailFor(o));   // v8.9a
     if(!(d > 0.06)) return { err:'no range at this availability', mod:fit.mod, cap:fit.cap };
-    const bandLbl = o.isMW ? (o.mwBand+' GHz') : (o.band+'-Band');
+    const bandLbl = o.isMW ? (o.mwBand+' GHz') : (lbcBandName(o.band));
 
     // fade margin at the resolved range, for the results table
     let efm = null, bl = null, blCfg = null;
@@ -42721,7 +42857,7 @@ function rsgAutoCaption(o, row, res){
     const aMm = rsgAntSize(ro, row), aMw = rsgAntSize(mro, mwRow);
     // kept short so a multi-band label is no wider than a normal one; the
     // availability of each carrier is stated once in the Assumptions box
-    const l2 = mwRow.freq+' GHz + '+(ro.band||'E')+'-Band, '+(aMm===aMw ? aMm : (aMw.replace(/ (m|ft)$/,'')+' / '+aMm))+' Ant.';
+    const l2 = mwRow.freq+' GHz + '+lbcBandName(ro.band||'E')+', '+(aMm===aMw ? aMm : (aMw.replace(/ (m|ft)$/,'')+' / '+aMm))+' Ant.';
     let l3 = '';
     if(res && res.mb) l3 = fmtCap(res.mb.mw.cap)+' + '+fmtCap(res.mb.mm.cap);
     return ['IP-50CX + '+row.product, l2, l3].filter(Boolean);
@@ -42828,8 +42964,8 @@ function rsgRenderRows(){
         return '<option value="'+esc(v)+'"'+(String(v)===String(val)?' selected':'')+'>'+esc(l)+'</option>';
       }).join('');
       const bandOpts = [{v:'',label:'Band: panel ('+(o.isMW?'MW':o.band)+')'},
-        {v:'E',label:'E-Band'},{v:'V',label:'V-Band'},{v:'W',label:'W-Band'},
-        {v:'D',label:'D-Band'},{v:'MW',label:'Microwave'}];
+        {v:'E',label:'E-Band'},{v:'V',label:'V-Band'},{v:'W',label:'W-Band (Future)'},
+        {v:'D',label:'D-Band (Future)'},{v:'MW',label:'Microwave'}];
       const freqOpts = [6,7,8,10,11,13,15,18,23,26,28,32,38,42].map(f=>({v:String(f),label:f+' GHz'}));
       const bwOpts = [{v:'',label:'BW: panel ('+o.bw+')'}].concat(ch.bws.map(b=>({v:String(b),label:b+' MHz'})));
       return '<div class="rsg-rowcard">'
@@ -42843,7 +42979,7 @@ function rsgRenderRows(){
         +   '<select onchange="rsgSetRow('+i+',\'bw\',this.value)">'+opt(bwOpts, r.bw||'')+'</select>'
         + '</div>'
         + '<div class="rsg-grid3">'
-        +   '<select onchange="if(this.value===\'__new3p\'){ p3Open(null,'+i+'); this.value=\''+esc(r.product||'')+'\'; } else rsgSetRow('+i+',\'product\',this.value)">'+opt(ch.products.map(p => p3Is(p) ? {v:p, label:'3P · '+p3Name(p)} : p).concat([{v:'__new3p', label:'+ 3rd-party radio…'}]), r.product)+'</select>'
+        +   '<select onchange="if(this.value===\'__new3p\'){ p3Open(null,'+i+'); this.value=\''+esc(r.product||'')+'\'; } else rsgSetRow('+i+',\'product\',this.value)">'+opt(ch.products.map(p => p3Is(p) ? {v:p, label:'3P · '+p3Name(p)} : {v:p, label:lbcFutureLbl(p)}).concat([{v:'__new3p', label:'+ 3rd-party radio…'}]), r.product)+'</select>'
         +   (p3Is(r.product) ? '' : '')
         +   '<select onchange="rsgSetRow('+i+',\'ant\',this.value)">'+opt(ch.ants, r.ant)+'</select>'
         +   '<select onchange="rsgSetRow('+i+',\'cfg\',this.value)">'+opt(ch.cfgs, r.cfg)+'</select>'
@@ -43150,7 +43286,7 @@ function rsgAssumptionLines(){
     }).map(r2 => r2.cfg).filter((c,i,a) => a.indexOf(c)===i && c!=='1+0');
     const head = ro.isMW ? ('Microwave '+ro.mwBand+' GHz')
       : ({E:'E-Band 71-86 GHz', V:'V-Band 57-66 GHz',
-          W:'W-Band 92-115 GHz', D:'D-Band 130-175 GHz'}[ro.band] || ro.band);
+          W:'W-Band (Future) 92-115 GHz', D:'D-Band (Future) 130-175 GHz'}[ro.band] || ro.band);
     lines.push(head + ' - CHBW ' + ro.bw + ' MHz' + (cfgs.length ? ', '+cfgs.join(' / ') : ''));
   });
   // v1: Typical @ BER 1E-6 is the reference the master slide was drawn against,
@@ -43291,7 +43427,7 @@ window.rsgCompute = function(){
     const name = rsgCaptionLines(r, capt).join(' · ');   // v8.9a: per-line overrides
     const ro = rsgRowOpts(o, r);
     if(res.err) return '<tr><td>'+(i+1)+'</td><td>'+esc(name)+'</td><td>'+esc(rsgProdLabel(r))+'</td><td>'
-      + esc(ro.isMW?(ro.mwBand+' GHz'):(ro.band+'-Band'))+' / '+esc(ro.bw)+'</td><td>'
+      + esc(ro.isMW?(ro.mwBand+' GHz'):(lbcBandName(ro.band)))+' / '+esc(ro.bw)+'</td><td>'
       + esc(r.ant)+'</td><td>'+esc(r.cfg)+'</td>'
       + '<td colspan="4" class="rsg-bad">'+esc(res.err)+'</td></tr>';
     const capTxt = res.bestEffort
@@ -43703,7 +43839,7 @@ window.rsgExportXlsx = function(){
               .concat(['Branching loss (dB, link)','Misc. loss (dB)','Equipment']));   // v8.9a
     RSG.results.forEach((r,i) => {
       const row = r.row, ro = rsgRowOpts(o, row);
-      const band = ro.isMW ? (ro.mwBand+' GHz') : (ro.band+'-Band');
+      const band = ro.isMW ? (ro.mwBand+' GHz') : (lbcBandName(ro.band));
       const p3 = (typeof p3Is === 'function' && p3Is(row.product)) ? p3Get(row.product) : null;   // v8.9a
       const equip = p3 ? 'Third-party' : 'Ceragon';
       if(r.err){
@@ -44298,7 +44434,7 @@ function rsgReportRows(model){
     const antTxt = (rr, rw) => rsgAntSize(rr, rw).replace(/ (m|ft)\+?$/,(x)=>x.indexOf('+')>=0?'+':'' ).trim();
     const mbw = r.mb ? r.mb.mwRow : null, mro = mbw ? rsgRowOpts(o, mbw) : null;
     rows.push({ col: prodCol[rsgProdKey(row)] || null, cells: [i+1, rsgProdLabel(row),
-      mbw ? (mbw.freq+' GHz + '+ro.band+'-Band') : (ro.isMW ? (ro.mwBand+' GHz') : (ro.band+'-Band')),
+      mbw ? (mbw.freq+' GHz + '+lbcBandName(ro.band)) : (ro.isMW ? (ro.mwBand+' GHz') : (lbcBandName(ro.band))),
       mbw ? (mro.bw+' + '+ro.bw) : ro.bw,
       mbw ? (antTxt(mro, mbw)+' + '+antTxt(ro, row)) : antTxt(ro, row),
       mbw ? (mbw.cfg+' + '+row.cfg) : row.cfg, r.mod,
@@ -44311,7 +44447,7 @@ function rsgReportRows(model){
   });
   bad.forEach((r,i) => {
     const row = r.row, ro = rsgRowOpts(o, row);
-    rows.push({ col:null, cells: [good.length+i+1, row.product, ro.isMW ? (ro.mwBand+' GHz') : (ro.band+'-Band'), ro.bw, rsgAntSize(ro, row).replace(/ (m|ft)\+?$/,(x)=>x.indexOf('+')>=0?'+':'' ).trim(), row.cfg, '', '', 'not solved', '', '', ''] });
+    rows.push({ col:null, cells: [good.length+i+1, row.product, ro.isMW ? (ro.mwBand+' GHz') : (lbcBandName(ro.band)), ro.bw, rsgAntSize(ro, row).replace(/ (m|ft)\+?$/,(x)=>x.indexOf('+')>=0?'+':'' ).trim(), row.cfg, '', '', 'not solved', '', '', ''] });
   });
   return rows;
 }
@@ -46805,7 +46941,7 @@ window.CRG_DPX = {"src":"DEV-03305 rev c.82 (30 Sep 2025)","low":[{"b":"4GHz","s
     document.getElementById('p3Body').innerHTML =
       '<div style="color:#64748b;margin-bottom:8px">Competitor radios entered from their datasheets. They appear in the trace Product list for their band as <b>3P · name</b>, and are solved with the same propagation, antenna gains and ACM rule as the Ceragon radios.</div>' +
       (L.length ? '<table style="width:100%;border-collapse:collapse;font-size:12px"><tr style="text-align:left;color:#475569"><th style="padding:4px">Radio</th><th>Band</th><th>BW</th><th>Config</th><th>Modulations</th><th></th></tr>' +
-        L.map(P => '<tr style="border-top:1px solid #e2e8f0"><td style="padding:4px"><b>' + E(p3Name('3P:' + P.id)) + '</b></td><td>' + (P.kind === 'MW' ? P.band + ' GHz' : P.kind + '-Band ' + P.freq + ' GHz') + '</td><td>' + E(P.bw) + ' MHz</td><td>' + E((P.cfgs || []).join(', ')) + '</td><td>' + p3ModsSorted(P).length + '</td>' +
+        L.map(P => '<tr style="border-top:1px solid #e2e8f0"><td style="padding:4px"><b>' + E(p3Name('3P:' + P.id)) + '</b></td><td>' + (P.kind === 'MW' ? P.band + ' GHz' : lbcBandName(P.kind) + ' ' + P.freq + ' GHz') + '</td><td>' + E(P.bw) + ' MHz</td><td>' + E((P.cfgs || []).join(', ')) + '</td><td>' + p3ModsSorted(P).length + '</td>' +
           '<td style="text-align:right;white-space:nowrap">' + btn('Edit', "p3Open('" + P.id + "')") + ' ' + btn('Copy', "p3Copy('" + P.id + "')") + ' ' + btn('Delete', "p3Del('" + P.id + "')") + '</td></tr>').join('') + '</table>'
         : '<div style="padding:14px;background:#f8fafc;border-radius:6px">No 3rd-party radio yet.</div>');
     document.getElementById('p3Ftr').innerHTML = btn('Close', 'p3Close()') + btn('+ New 3rd-party radio', 'p3Open()', true);
@@ -46832,7 +46968,7 @@ window.CRG_DPX = {"src":"DEV-03305 rev c.82 (30 Sep 2025)","low":[{"b":"4GHz","s
         '<label>Vendor<br>' + inp('vendor', P.vendor, 150, 'text', 'placeholder="e.g. Vendor X"') + '</label>' +
         '<label>Model<br>' + inp('model', P.model, 170, 'text', 'placeholder="e.g. Model 80"') + '</label>' +
         '<label>Band<br><select data-k="kind" onchange="p3Field(this)" style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:5px">' +
-          [['MW','Microwave'],['E','E-Band'],['W','W-Band'],['D','D-Band']].map(o => '<option value="' + o[0] + '"' + (P.kind === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>' +
+          [['MW','Microwave'],['E','E-Band'],['W','W-Band (Future)'],['D','D-Band (Future)']].map(o => '<option value="' + o[0] + '"' + (P.kind === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>' +
         (mw ? '<label>Frequency band<br><select data-k="band" onchange="p3Field(this)" style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:5px">' + MWB.map(b => '<option value="' + b + '"' + (+P.band === b ? ' selected' : '') + '>' + b + ' GHz</option>').join('') + '</select></label>'
             : '<label>Frequency (GHz)<br>' + inp('freq', P.freq, 80, 'number', 'step="0.5"') + '</label>') +
         '<label>Channel BW (MHz)<br>' + inp('bw', P.bw, 90, 'number', 'step="any"') + '</label>' +
@@ -46905,7 +47041,7 @@ window.CRG_DPX = {"src":"DEV-03305 rev c.82 (30 Sep 2025)","low":[{"b":"4GHz","s
    restores the factory order. */
 (function(){
   const LS = 'lbc_tab_order_v1';
-  const FACTORY = ['single','network','defaults','slide'];
+  const FACTORY = ['basic','single','network','defaults','slide'];   // v8.9f: Link Basic first (user levels: basic, advanced, professional)
   const bar = () => document.querySelector('.mode-tabs');
   const tabs = () => [...document.querySelectorAll('.mode-tabs > .mode-tab')];
   function saved(){
@@ -46987,7 +47123,14 @@ window.CRG_DPX = {"src":"DEV-03305 rev c.82 (30 Sep 2025)","low":[{"b":"4GHz","s
   // Startup: open on the first visible tab of the strip (the Link tab stays
   // the start view under the factory order). Runs once, after the app has
   // finished its own start-up, and only if the user has not switched yet.
+  /* v8.9f: a tab the user has clicked wins. With Link Basic first in the strip,
+     a click on Link Advanced before the page finished loading left Link
+     Advanced active, which this start-up step took as "not moved yet" and
+     switched back to Link Basic. */
+  let userPicked = false;
+  document.addEventListener('click', e => { if(e.target && e.target.closest && e.target.closest('.mode-tabs > .mode-tab')) userPicked = true; }, true);
   function openFirstTab(){
+    if(userPicked) return;
     const vis = tabs().filter(t => t.style.display !== 'none');
     const first = vis[0], act = document.querySelector('.mode-tabs > .mode-tab.active');
     if(!first || !act || first === act) return;
@@ -47149,6 +47292,228 @@ window.CRG_DPX = {"src":"DEV-03305 rev c.82 (30 Sep 2025)","low":[{"b":"4GHz","s
     hint(); schedule();
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   v8.9f: LINK BASIC tab. A simplified view of the Link tab for basic users,
+   on the same link and the same engine. The Basic card holds proxy controls;
+   each one writes to the matching Link-tab control and fires its own change
+   handler, so every rule (band / product / BW / config cascades, standards,
+   caps) is applied exactly as on the Link tab. Results shown: Modulation
+   Performance, Site Location & Climate and the Range Sweep Report.
+   ═══════════════════════════════════════════════════════════════════════ */
+(function(){
+  const BASIC_BANDS = ['MW', 'E', 'V', 'PTMP'];
+  const F = [
+    { k:'band',  real:'bandSel',    lbl:'Band', filter:v => BASIC_BANDS.includes(v) },
+    { k:'std',   real:'stdSel',     lbl:'Standard' },
+    { k:'mwp',   real:'mwProduct',  lbl:'Product' },
+    { k:'ep',    real:'ePower',     lbl:'Product' },
+    { k:'pnear', real:'ptmpNearSel', lbl:'Product: DN (near)' },          // PtMP
+    { k:'pfar',  real:'ptmpFarSel',  lbl:'Product: DN or CN (far)' },
+    { k:'pch',   real:'ptmpChanSel', lbl:'V-Band channel' },
+    { k:'mwb',   real:'mwBandSel',  lbl:'Frequency band' },
+    { k:'mwf',   real:'mwFreq',     lbl:'TX frequency (GHz)', num:true },
+    { k:'freq',  real:'freq',       lbl:'Center frequency (GHz)', num:true },
+    { k:'vch',   real:'vChanSel',   lbl:'Channel' },
+    { k:'bw',    real:'bw',         lbl:'Channel bandwidth (MHz)' },
+    { k:'cfg',   real:'cfgSelect',  lbl:'Configuration' },
+    { k:'pol',   pol:true,          lbl:'Polarization' },
+    { k:'antA',  real:'antA',       lbl:'Antenna Site A' },
+    { k:'antB',  real:'antB',       lbl:'Antenna Site B' },
+    { k:'ehA',   real:'ehAntSelA',  lbl:'Antenna Site A' },
+    { k:'ehB',   real:'ehAntSelB',  lbl:'Antenna Site B' },
+    { k:'pdish', real:'ptmpDishSel', lbl:'MH-T280 antenna' },
+    { k:'tx',    real:'txMaxDbm',   lbl:'Max TX power (dBm)', num:true, ph:'radio max' },
+    { k:'misc',  real:'miscLoss',   lbl:'User spare (dB)', num:true, title:'Extra loss / margin kept in reserve (the Link tab Miscellaneous Loss).' },
+    { k:'dist',  real:'distance',   lbl:null, num:true },
+    { k:'tgt',   real:'targetAvail',lbl:'Target availability (%)' },
+    { k:'rz',    real:'rainZone',   lbl:'Rain zone' },
+    { k:'rc',    real:'rainCustom', lbl:'Rain rate (mm/h)', num:true }
+  ];
+  const $ = id => document.getElementById(id);
+  let built = false;
+
+  // a Link-tab control is "in use" when nothing between it and its card (the card
+  // included) is hidden inline; the Basic-mode CSS hides the cards by class only
+  function realShown(el){
+    for(let n = el; n && !(n.classList && n.classList.contains('inp-panel')); n = n.parentElement)
+      if(n.style && n.style.display === 'none') return false;
+    return true;
+  }
+  function realLabel(el){
+    const fld = el.closest('.fld'); const l = fld && fld.querySelector('.lbl');
+    return l ? l.textContent.replace(/\s+/g, ' ').replace(/[ⓘ?]\s*$/, '').trim() : el.id;
+  }
+  function fire(el){
+    el.dispatchEvent(new Event('input',  { bubbles:true }));
+    el.dispatchEvent(new Event('change', { bubbles:true }));
+  }
+  function build(){
+    const host = $('basicFields'); if(!host) return;
+    host.innerHTML = '';
+    F.forEach(f => {
+      const fld = document.createElement('div'); fld.className = 'fld'; fld.id = 'bf_' + f.k;
+      if(f.title) fld.title = f.title;
+      const lb = document.createElement('div'); lb.className = 'lbl'; lb.id = 'bfl_' + f.k; lb.textContent = f.lbl || '';
+      fld.appendChild(lb);
+      if(f.pol){
+        const w = document.createElement('div'); w.style.display = 'flex'; w.style.gap = '6px';
+        ['V','H'].forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pol-btn'; b.id = 'bfPol' + p;
+          b.textContent = p === 'V' ? 'Vertical' : 'Horizontal';
+          b.onclick = () => { try{ setPol(p); }catch(_){} later(); };
+          w.appendChild(b); });
+        fld.appendChild(w);
+      } else if(f.num){
+        const i = document.createElement('input'); i.type = 'number'; i.id = 'bfi_' + f.k;
+        if(f.ph) i.placeholder = f.ph;
+        i.onchange = () => { const r = $(f.real); if(!r) return; r.value = i.value; fire(r); later(); };
+        fld.appendChild(i);
+
+      } else {
+        const sel = document.createElement('select'); sel.id = 'bfi_' + f.k;
+        sel.onchange = () => { const r = $(f.real); if(!r) return; r.value = sel.value; fire(r); later(); };
+        fld.appendChild(sel);
+      }
+      host.appendChild(fld);
+    });
+    built = true;
+  }
+  function later(){ setTimeout(sync, 30); setTimeout(sync, 350); }
+
+  function sync(){
+    if(!document.body.classList.contains('lbc-basic')) return;
+    if(!built) build();
+    F.forEach(f => {
+      const fld = $('bf_' + f.k); if(!fld) return;
+      if(f.pol){
+        const pol = (window.state && state.pol) || 'V';
+        ['V','H'].forEach(p => { const b = $('bfPol' + p); if(b) b.classList.toggle('active', pol === p); });
+        const rp = $('polV'); fld.style.display = (!rp || realShown(rp)) ? '' : 'none'; return;
+      }
+      const r = $(f.real), c = $('bfi_' + f.k);
+      if(!r || !c){ fld.style.display = 'none'; return; }
+      const show = realShown(r);
+      fld.style.display = show ? '' : 'none';
+      if(!show) return;
+      const lb = $('bfl_' + f.k);
+      if(lb && !f.lbl) lb.textContent = realLabel(r).replace(/^distance/i, 'Link length');
+      c.disabled = !!r.disabled;
+      if(f.num){
+        if(document.activeElement !== c){ c.value = r.value; }
+        c.min = r.min; c.max = r.max; c.step = r.step || 'any';
+      } else {
+        const opts = [...r.options].filter(o => !f.filter || f.filter(o.value));
+        const sig = opts.map(o => o.value + '\u0001' + o.textContent + '\u0001' + o.disabled).join('\u0002');
+        if(c._sig !== sig){
+          c.innerHTML = opts.map(o => '<option value="' + String(o.value).replace(/"/g,'&quot;') + '"' + (o.disabled ? ' disabled' : '') + '>' +
+                                       o.textContent.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</option>').join('');
+          c._sig = sig;
+        }
+        if(document.activeElement !== c) c.value = r.value;
+      }
+    });
+    // the band list in Basic has no W / D / PtMP: say so when the shared link uses one
+    const bandNow = ($('bandSel') || {}).value;
+    const adv = [];
+    if(bandNow && !BASIC_BANDS.includes(bandNow)) adv.push('band ' + (($('bandSel').selectedOptions[0] || {}).textContent || bandNow) + ' (not offered in Link Basic)');
+    try{
+      if(state.sdEnabled && state.isMW) adv.push('Space Diversity');
+      if(state.relMethod && state.relMethod !== 'P530-17') adv.push('reliability method ' + state.relMethod);
+    }catch(_){}
+    const note = $('basicAdvNote');
+    if(note){
+      note.style.display = adv.length ? '' : 'none';
+      note.innerHTML = adv.length ? '&#9888; This link also uses settings from Link Advanced: <b>' + adv.join(', ') + '</b>. They are included in the results; open <a href="#" onclick="switchMode(\'single\');return false">Advanced</a> to change them.' : '';
+    }
+  }
+  window.lbcBasicSync = sync;
+  // start-up: move the Max table and the charts into the Range Sweep card, and
+  // let the Link Advanced Max button (which also plans the distance) open the
+  // Max view and bring it into sight
+  function startViews(){
+    adoptViews();
+    const mb = $('maxBtn');
+    if(mb && !mb._rrWired){
+      mb._rrWired = true;
+      mb.title = 'Max distance per modulation at the target availability (shown in the Range Sweep Report); without site coordinates it also sets the link distance.';
+      mb.addEventListener('click', () => { window.lbcRrView && lbcRrView('max', true);
+        setTimeout(() => { const w = $('rrWrap'); if(w) w.scrollIntoView({ behavior:'smooth', block:'start' }); }, 120); });
+    }
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startViews); else startViews();
+  /* Range Sweep Report views (Link Basic and Link Advanced): Max distance per
+     modulation, the sweep table, Capacity vs availability and Distance vs
+     availability. The Max table and the two chart cards live inside the Range
+     Sweep card; one view is shown at a time. */
+  const BORROW = [['maxPanel','rrViewMax'], ['capChartCard','rrViewCap'], ['distChartCard','rrViewDist']];
+  function adoptViews(){
+    BORROW.forEach(([id, slotId]) => {
+      const el = $(id), slot = $(slotId);
+      if(el && slot && el.parentNode !== slot) slot.appendChild(el);
+    });
+  }
+  function moveMaxPanel(){ adoptViews(); resizeCharts(); }
+  function resizeCharts(){
+    setTimeout(() => { try{ ['capChart','myChart'].forEach(id => { const c = window.Chart && Chart.getChart && Chart.getChart(id); if(c) c.resize(); }); }catch(_){} }, 60);
+  }
+  let maxTimer = null;
+  // the table only: Link Advanced's Max also re-plans the distance (distAuto),
+  // which must not happen each time this view refreshes
+  window.lbcRrMaxCalc = function(){
+    const geo = window.lbcDistanceIsGeographic;
+    try{ window.lbcDistanceIsGeographic = () => true; calcMaxDistAll(); }
+    catch(e){ console.warn('max distance', e); }
+    finally{ window.lbcDistanceIsGeographic = geo; }
+  };
+  window.lbcRrView = function(v, noCalc){
+    const w = $('rrWrap'); if(!w) return;
+    w.dataset.view = v;
+    document.querySelectorAll('#rrViewBar .rr-view-btn').forEach(b => b.classList.toggle('active', b.dataset.v === v));
+    if(v === 'max' && !noCalc) lbcRrMaxCalc();
+    if(v === 'cap'){ try{ renderCapChart(); }catch(_){} }
+    if(v === 'dist'){ try{ scheduleChart(); }catch(_){} }
+    resizeCharts();
+  };
+  // keep the Max table current while that view is open (either Link tab)
+  function maxRefresh(){
+    const w = $('rrWrap'), v = $('singleLinkView');
+    if(!w || w.dataset.view !== 'max' || !v || v.style.display === 'none') return;
+    clearTimeout(maxTimer); maxTimer = setTimeout(lbcRrMaxCalc, 500);
+  }
+
+  // keep the Basic card in step with every recalculation
+  ['render','update'].forEach(fn => {
+    const orig = window[fn];
+    if(typeof orig !== 'function') return;
+    window[fn] = function(){ const r = orig.apply(this, arguments); try{ if(document.body.classList.contains('lbc-basic')) later(); maxRefresh(); }catch(_){} return r; };
+  });
+
+  // tab switching: Basic is the single-link view with the lbc-basic class
+  const prevSwitch = window.switchMode;
+  function markTabs(mode){ document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === mode)); }
+  window.switchMode = function(mode){
+    const body = document.body;
+    if(mode === 'basic'){
+      const r = prevSwitch.call(this, 'single');
+      if(window.N && N.mode && N.mode !== 'single') return r;       // the switch was refused (unsaved network edit)
+      body.classList.add('lbc-basic'); markTabs('basic');
+      sync(); moveMaxPanel();
+      try{ if(window.siteMap) setTimeout(() => window.siteMap.invalidateSize(), 60); }catch(_){}
+      return r;
+    }
+    const wasBasic = body.classList.contains('lbc-basic');
+    body.classList.remove('lbc-basic');
+    if(wasBasic) moveMaxPanel();
+    if(mode === 'single' && wasBasic){
+      markTabs('single');
+      try{ if(window.siteMap) setTimeout(() => window.siteMap.invalidateSize(), 60); }catch(_){}
+      return;
+    }
+    return prevSwitch.apply(this, arguments);
+  };
 })();
 </script>
 </body>
